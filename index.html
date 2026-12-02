@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="digi-tally-icon.png">
 <link rel="apple-touch-icon" href="digi-tally-icon.png">
 <link rel="preconnect dns-prefetch" href="https://fussycat.app">
-<meta name="description" content="An unofficial digital tally sheet for Harmonies by Libellud and its Crescendo expansion. Tap your numbers, the cat catculates, every point counts. Fussy scoring, purrfect totals."><meta property="og:type" content="website"><meta property="og:site_name" content="Harmonies Digi ⇄ Tally"><meta property="og:title" content="Harmonies Digi ⇄ Tally"><meta property="og:description" content="An unofficial digital tally sheet for Harmonies by Libellud and its Crescendo expansion. Tap your numbers, the cat catculates, every point counts. Fussy scoring, purrfect totals."><meta property="og:url" content="https://tally.fussycat.app/"><meta property="og:image" content="https://tally.fussycat.app/digi-tally-social.webp"><meta property="og:image:width" content="1248"><meta property="og:image:height" content="832"><meta property="og:image:alt" content="Digi ⇄ Tally — neon tally tokens on a glowing game grid."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Harmonies Digi ⇄ Tally"><meta name="twitter:description" content="An unofficial digital tally sheet for Harmonies by Libellud and its Crescendo expansion. Fussy scoring, purrfect totals."><meta name="twitter:image" content="https://tally.fussycat.app/digi-tally-social.webp">
+<meta name="description" content="An unofficial digital tally scorecard for the Harmonies board game and its Crescendo expansion by Libellud. Fussy scoring, purrfect totals."><meta property="og:type" content="website"><meta property="og:site_name" content="Harmonies Digi ⇄ Tally"><meta property="og:title" content="Harmonies Digi ⇄ Tally"><meta property="og:description" content="An unofficial digital tally scorecard for the Harmonies board game. Fussy scoring, purrfect totals."><meta property="og:url" content="https://tally.fussycat.app/"><meta property="og:image" content="https://tally.fussycat.app/digi-tally-social.webp"><meta property="og:image:width" content="1248"><meta property="og:image:height" content="832"><meta property="og:image:alt" content="Digi ⇄ Tally — neon tally tokens on a glowing game grid."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Harmonies Digi ⇄ Tally"><meta name="twitter:description" content="An unofficial digital tally scorecard for the Harmonies board game. Fussy scoring, purrfect totals."><meta name="twitter:image" content="https://tally.fussycat.app/digi-tally-social.webp">
 <title>Harmonies Digi ⇄ Tally</title>
 <style>
 :root{
@@ -137,6 +137,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 .fine a{color:var(--rose-light);text-decoration:underline;text-decoration-color:rgba(201,101,159,.45);text-underline-offset:3px;transition:.15s}
 .fine a:hover{color:var(--teal);text-decoration-color:var(--teal)}
 .sig{font-size:14px;color:var(--mut);letter-spacing:.02em;margin-top:6px}
+.sig .heart{width:14px;height:13px;vertical-align:-1px;margin:0 3px;fill:var(--rose-light)}
 .sig .who{color:var(--rose-light);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -213,9 +214,9 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <button class="btn d-done" id="d-done">Done</button>
 </dialog>
 <footer>
-<p class="fine">Harmonies Digi ⇄ Tally</p>
+<p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.07</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.11</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -392,11 +393,11 @@ return el('div',{class:'psec'},
 el('span',{class:'pname',text:label}),
 children);
 }
-function chipToggle(group,current,onpick){
+function chipToggle(group,current,onpick,fxBase){
 const wrap=el('div',{class:'chips'});
 group.forEach(([val,label])=>{
 wrap.append(el('button',{
-type:'button','class':'chip sm',
+type:'button','class':'chip sm',dataset:{fx:fxBase+':'+val},
 'aria-pressed':String(current===val),
 text:label,
 onclick:()=>onpick(val)}));
@@ -407,20 +408,27 @@ function spiritDialog(p){
 return[
 labelledSection('Spirit card drawn',
 [chipToggle([['group','Group-counting'],['element','Element-counting']],p.v.spk,
-kind=>{p.v.spk=kind;save();renderVerdicts();openDialog('spirit');})]),
-...SPIRIT_RULES.map(([key,text,max])=>stepper(p.v[key],0,max,
-n=>{p.v[key]=n;save();refreshSum();},text))];
+kind=>{p.v.spk=kind;save();renderVerdicts();openDialog('spirit');},'p'+roster().indexOf(p)+':spk')]),
+...SPIRIT_RULES.map(([key,text,max])=>{
+const row=stepper(p.v[key],0,max,
+n=>{p.v[key]=n;save();refreshSum();},text);
+row.dataset.fx='p'+roster().indexOf(p)+':'+key;
+return row;})];
 }
 function listDialog(cat,p,label){
 const isAn=cat.id==='anim';
 const key=cat.listKey,values=p.v[key],cap=isAn?MAX_CARDS:Infinity;
-const rows=values.map((val,j)=>el('div',{class:'list-row'},
-stepper(val,0,isAn?30:cat.maxItem,
+const base='p'+roster().indexOf(p)+':'+key;
+const rows=values.map((val,j)=>{
+const step=stepper(val,0,isAn?30:cat.maxItem,
 n=>{values[j]=n;save();refreshSum();},
-isAn?'Card '+(j+1):cat.itemLabel+(values.length>1?' '+(j+1):'')),
+isAn?'Card '+(j+1):cat.itemLabel+(values.length>1?' '+(j+1):''));
+step.dataset.fx=base+':'+j;
+return el('div',{class:'list-row'},step,
 el('button',{'class':'del',text:'×','aria-label':(isAn?'Remove card ':'Remove entry ')+(j+1)+' from '+label,
-onclick:()=>{values.splice(j,1);save();openDialog(cat.id);renderSheet();}})));
-rows.push(el('button',{'class':'add',
+dataset:{fx:base+':'+j+':del'},
+onclick:()=>{values.splice(j,1);save();openDialog(cat.id);renderSheet();}}));});
+rows.push(el('button',{'class':'add',dataset:{fx:base+':add'},
 text:isAn?'+ Add card ('+MAX_CARDS+' max above your board)':cat.addLabel,
 disabled:values.length>=cap,
 onclick:()=>{if(values.length<cap){values.push(0);save();openDialog(cat.id);renderSheet();}}}));
@@ -528,6 +536,9 @@ sun.textContent=roster().map((p,i)=>`${displayName(p,i)}: ${sunsOf(p)} suns`).jo
 let dialogKey=null;
 function openDialog(key){
 dialogKey=key;
+const prior=document.activeElement&&document.activeElement.closest?
+document.activeElement.closest('[data-fx]'):null;
+const focusKey=prior?prior.dataset.fx:null;
 const cat=buildCats().find(c=>c.id===key);
 $('#d-dot').className='dot '+(cat?cat.dot:'plum');
 $('#d-title').textContent=cat?cat.lab:DIALOG_TITLES[key];
@@ -540,12 +551,19 @@ let kids;
 if(key==='spirit')kids=spiritDialog(p);
 else if(cat&&cat.list)kids=listDialog(cat,p,label);
 else if(key==='anim')kids=listDialog({id:'anim',listKey:'an'},p,label);
-else kids=cat.subs().map(s=>stepper(p.v[s.k],s.min||0,s.max,
-n=>{p.v[s.k]=n;save();refreshSum();},s.lab));
+else kids=cat.subs().map(s=>{
+const row=stepper(p.v[s.k],s.min||0,s.max,
+n=>{p.v[s.k]=n;save();refreshSum();},s.lab);
+row.dataset.fx='p'+i+':'+s.k;
+return row;});
 body.append(labelledSection(label,kids));
 });
 refreshSum();
 if(!$('#dlg').open)$('#dlg').showModal();
+const pickFocus=node=>!node?null:node.matches('button:not([disabled]),input:not([disabled]),[tabindex]')
+?node:node.querySelector('button:not([disabled]),input:not([disabled]),[tabindex]')||node;
+const anchor=pickFocus((focusKey?body.querySelector('[data-fx="'+CSS.escape(focusKey)+'"]'):null)||body.querySelector('[data-fx]'));
+if(anchor)anchor.focus();
 }
 function refreshSum(){
 const cat=buildCats().find(c=>c.id===dialogKey);
@@ -678,6 +696,7 @@ ta.select();
 try{return document.execCommand('copy')?Promise.resolve():Promise.reject();}
 finally{ta.remove();}
 }
+let exportTimer=0;
 $('#export-btn').addEventListener('click',()=>{
 const modsActive=[
 state.mods.sanctuaries&&'Sanctuaries',
@@ -704,13 +723,10 @@ lines.push([nameOf,...vals].join(' | '));
 }
 if(state.mode==='solo'||state.mods.suns)
 list.forEach((p,i)=>lines.push(nameAt(p,i)+': '+sunsOf(p)+' suns'));
-copyText(lines.join('\n')).then(()=>{
-$('#export-btn').textContent='Copied \u2713';
-setTimeout(()=>{$('#export-btn').textContent='Copy tally';},1600);
-}).catch(()=>{
-$('#export-btn').textContent='Copy failed — copy manually';
-setTimeout(()=>{$('#export-btn').textContent='Copy tally';},2600);
-});
+const flash=(label,ms)=>{$('#export-btn').textContent=label;
+clearTimeout(exportTimer);
+exportTimer=setTimeout(()=>{$('#export-btn').textContent='Copy tally';},ms||1600);};
+copyText(lines.join('\n')).then(()=>flash('Copied \u2713')).catch(()=>flash('Copy failed — copy manually',2600));
 });
 load();
 paintChips();
