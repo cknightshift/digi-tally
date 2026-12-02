@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081410">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" href="digi-tally-icon.png">
+<link rel="apple-touch-icon" href="digi-tally-icon.png">
+<link rel="preconnect dns-prefetch" href="https://fussycat.app">
+<meta name="description" content="An unofficial digital tally sheet for Harmonies by Libellud and its Crescendo expansion. Tap your numbers, the cat catculates, every point counts. Fussy scoring, purrfect totals."><meta property="og:type" content="website"><meta property="og:site_name" content="Harmonies Digi ⇄ Tally"><meta property="og:title" content="Harmonies Digi ⇄ Tally"><meta property="og:description" content="An unofficial digital tally sheet for Harmonies by Libellud and its Crescendo expansion. Tap your numbers, the cat catculates, every point counts. Fussy scoring, purrfect totals."><meta property="og:url" content="https://tally.fussycat.app/"><meta property="og:image" content="https://tally.fussycat.app/digi-tally-social.webp"><meta property="og:image:width" content="1248"><meta property="og:image:height" content="832"><meta property="og:image:alt" content="Digi ⇄ Tally — neon tally tokens on a glowing game grid."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Harmonies Digi ⇄ Tally"><meta name="twitter:description" content="An unofficial digital tally sheet for Harmonies by Libellud and its Crescendo expansion. Fussy scoring, purrfect totals."><meta name="twitter:image" content="https://tally.fussycat.app/digi-tally-social.webp">
+<title>Harmonies Digi ⇄ Tally</title>
+<style>
+:root{
+--bg:#081410;--bg-deep:#060f0c;--teal:#3ee6c8;--plum:#b04e90;--rose-light:#c9659f;
+--ink:#eaf6f2;--mut:#7fa89e;--dim:#4f756c;--card:#0c201a;--card-edge:#1c3a32;
+--warn:#f8c64b;--bad:#ff5f66;--hover:#10281f;
+--ok:#5fbf8f;--ok-deep:#2f7a56;
+--t-green:#6dbf59;--t-gray:#8fa3ad;--t-yellow:#e8c84a;--t-red:#d95c5c;--t-blue:#4aa8d8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+background:radial-gradient(1200px 600px at 80% -10%,rgba(62,230,200,.06),transparent),
+radial-gradient(900px 500px at 10% 110%,rgba(176,78,144,.08),transparent),var(--bg);
+color:var(--ink);font-family:"Avenir Next","Trebuchet MS",Verdana,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+font-size:17px;min-height:100vh;display:flex;flex-direction:column;line-height:1.6;
+}
+::selection{background:var(--teal);color:#06231d}
+button,.cellval{touch-action:manipulation}
+:where(a,button,input,[tabindex]):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+header{display:flex;align-items:center;gap:22px;padding:24px clamp(16px,4vw,44px) 14px}
+.hero-logo{flex:none;height:clamp(150px,22.8vw,234px);width:auto;display:block}
+.brand{
+font-family:'Archivo Black','Arial Black','Helvetica Neue',Arial,sans-serif;font-weight:900;
+display:inline-flex;flex-direction:column;align-items:center;
+text-transform:uppercase;letter-spacing:.06em;
+font-size:clamp(28px,5vw,44px);white-space:nowrap;
+}
+.kicker{font-size:.62em;letter-spacing:.12em;line-height:1.15}
+.tick{color:var(--teal)}
+.brand-col{display:inline-flex;flex-direction:column;align-items:center;gap:12px}.badge-link{flex:none;display:block;border-radius:14px;transition:filter .18s}
+.badge-link:hover{filter:brightness(1.15)}
+.badge-link svg{display:block}
+
+.wrap{width:min(1120px,100%);margin:0 auto;padding:30px clamp(14px,3vw,32px) 44px;flex:1}
+.panel{background:var(--card);border:1px solid var(--card-edge);border-radius:18px;padding:clamp(20px,4vw,34px);margin-bottom:20px}
+h2{font-size:clamp(15px,2vw,18px);text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-bottom:20px;font-weight:600}
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:30px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{appearance:none;border:1px solid var(--card-edge);background:var(--bg-deep);color:var(--mut);
+padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer;transition:.18s;letter-spacing:.02em}
+.chip:hover{color:var(--ink);border-color:var(--dim)}
+.chip[aria-pressed=true]{background:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);border-color:#5e1d47;color:#fff}
+.chip.sm{padding:7px 15px;font-size:14px}
+.field{margin-top:22px}
+.field:first-child{margin-top:0}
+.lbl{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:10px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.pcell{position:relative;background:var(--bg-deep);border:1px solid var(--card-edge);border-radius:12px;padding:14px}
+.pcell input{width:100%;background:none;border:none;color:var(--ink);font:inherit;font-weight:600;padding:4px 30px 8px 0;border-bottom:1px solid var(--card-edge)}
+.pcell input::placeholder{color:var(--dim);font-weight:400}
+.pcell input:focus{outline:none;border-bottom-color:var(--teal)}
+.cubes-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:var(--mut)}
+.grip{display:flex;gap:8px;align-items:center}
+.mini-btn{appearance:none;background:var(--hover);border:1px solid var(--card-edge);color:var(--ink);width:34px;height:34px;border-radius:9px;font:inherit;cursor:pointer;font-size:18px;line-height:1}
+.mini-btn:disabled{opacity:.35;cursor:default}
+.mini-btn:not(:disabled):hover{border-color:var(--teal)}
+.rm{position:absolute;top:10px;right:10px;background:none;border:1px solid var(--card-edge);color:var(--bad);width:28px;height:28px;border-radius:8px;font-size:15px;line-height:1;cursor:pointer}
+.rm:hover{border-color:var(--bad)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;justify-content:center}
+.btn{appearance:none;border:1px solid #5e1d47;border-radius:12px;padding:15px 36px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;
+background:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);color:#fff;letter-spacing:.03em;transition:.18s}
+.btn:hover{filter:brightness(1.12)}
+.btn.ok{border-color:var(--ok-deep);background:linear-gradient(165deg,var(--ok),var(--ok-deep) 60%,#1f5c40);color:#f4fff9;
+font-weight:700;font-size:18px;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,40,25,.5)}
+.btn.danger{background:none;border-color:rgba(255,95,102,.45);color:var(--bad);font-weight:600;font-size:16px;padding:14px 24px}
+.btn.danger:hover{border-color:var(--bad)}
+.btn.ghost{background:none;border-color:var(--card-edge);color:var(--mut);font-weight:400;font-size:16px;padding:14px 24px}
+.btn.ghost:hover{color:var(--ink);border-color:var(--dim)}
+@media(max-width:560px){.actions{flex-direction:column}.actions .btn{width:100%}}
+main#sheet{max-width:980px;margin-inline:auto}
+.sheet-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--card-edge);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px;table-layout:fixed}
+th,td{padding:13px 15px;text-align:center;border-bottom:1px solid var(--card-edge);font-variant-numeric:tabular-nums;white-space:nowrap}
+thead th{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);position:sticky;top:0;background:var(--card);z-index:2}
+tbody td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;width:190px;font-size:16px}
+thead th:first-child{text-align:left;left:0;z-index:3;width:190px;font-size:16px}
+tbody tr:last-child td{border-bottom:none}
+.rowlab{display:flex;align-items:center;gap:9px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.dot.green{background:var(--t-green)}.dot.gray{background:var(--t-gray)}.dot.yellow{background:var(--t-yellow)}
+.dot.red{background:var(--t-red)}.dot.blue{background:var(--t-blue)}.dot.plum{background:var(--plum)}.dot.gold{background:var(--warn)}
+.cellval{font-size:19px;font-weight:600;cursor:pointer;transition:.15s;
+background:var(--bg-deep);border:1px solid var(--card-edge);border-radius:10px;padding:6px 22px}
+.cellval:hover{background:var(--hover);border-color:var(--teal)}
+td.total{font-weight:700;color:var(--teal);font-size:21px}
+tr.subrow td{color:var(--mut);font-size:16px}
+.win-strip{display:none;margin-top:18px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(67,217,138,.14),rgba(62,230,200,.08));border:1px solid rgba(67,217,138,.4);font-weight:600;font-size:16px;letter-spacing:.02em}
+.sun-strip{display:none;margin-top:14px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(248,198,75,.12),rgba(248,198,75,.04));border:1px solid rgba(248,198,75,.4);font-size:16px}
+.sun-big{font-size:28px;font-weight:700;color:var(--warn)}
+.hint{font-size:14px;color:var(--mut);margin-top:10px;line-height:1.6}
+.note{display:none;margin-top:14px;padding:14px 18px;background:var(--bg-deep);border:1px solid var(--card-edge);border-radius:12px}
+.note.show{display:block}
+.note h3{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:8px;font-weight:600}
+.note p{font-size:15px;line-height:1.65;color:var(--ink)}
+.note b,.d-help b{color:var(--teal);font-weight:600}
+dialog{border:1px solid var(--card-edge);border-radius:18px;background:var(--bg-deep);color:var(--ink);
+width:min(560px,94vw);margin:auto;padding:24px;max-height:86vh;overflow-y:auto}
+dialog::backdrop{background:rgba(3,8,6,.72);backdrop-filter:blur(3px)}
+.d-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.d-title{font-weight:700;font-size:21px;flex:1}
+.d-help{font-size:15px;color:var(--mut);margin:10px 0 16px;line-height:1.65}
+.psec{margin-bottom:18px}
+.pname{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:8px}
+.stp{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(28,58,50,.5)}
+.stp:last-of-type{border-bottom:none}
+.stp .s-lab{flex:1;font-size:17px}
+.stp .s-val{width:52px;text-align:center;font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}
+.stp .mini-btn{width:48px;height:48px;border-radius:12px;font-size:22px}
+.s-total{margin-top:16px;padding:14px 16px;background:var(--card);border:1px solid var(--card-edge);border-radius:12px;display:flex;justify-content:space-between;font-size:16px}
+.s-total b{color:var(--teal);font-size:22px}
+.d-done{width:100%;margin-top:16px;padding:14px}
+.list-row{display:flex;align-items:center;gap:8px}
+.list-row .stp{flex:1;border-bottom:none}
+.list-row .stp:last-of-type{padding-bottom:11px}
+.del{appearance:none;background:none;border:1px solid var(--card-edge);color:var(--bad);width:36px;height:36px;border-radius:9px;cursor:pointer}
+.del:hover{border-color:var(--bad)}
+.add{appearance:none;width:100%;margin-top:10px;background:none;border:1px dashed var(--dim);color:var(--mut);border-radius:11px;padding:12px;font:inherit;font-size:16px;cursor:pointer}
+.add:not(:disabled):hover{color:var(--ink);border-color:var(--teal)}
+.add:disabled{opacity:.4;cursor:default}
+.add.slot{border-style:solid;border-color:var(--card-edge)}
+footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16px 38px}
+.fine{font-size:14px;color:var(--rose-light);letter-spacing:.02em;margin-bottom:4px}
+.fine.sub{font-size:16px;margin-bottom:8px}
+.fine a{color:var(--rose-light);text-decoration:underline;text-decoration-color:rgba(201,101,159,.45);text-underline-offset:3px;transition:.15s}
+.fine a:hover{color:var(--teal);text-decoration-color:var(--teal)}
+.sig{font-size:14px;color:var(--mut);letter-spacing:.02em;margin-top:6px}
+.sig .who{color:var(--rose-light);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<img class="hero-logo" src="digi-tally-logo.webp" width="341" height="341" alt="" decoding="async">
+<div class="brand-col"><h1 class="brand"><span class="kicker">HARMONIES DIGI<span class="tick">&middot;</span></span><span>TALLY</span></h1>
+<a class="badge-link" href="https://fussycat.app" target="_blank" rel="noopener noreferrer nofollow" aria-label="fussycat.app">
+<svg width="200" height="40" viewBox="0 0 1500 300" role="img">
+<g font-family="'Archivo Black','Arial Black','Helvetica Neue',sans-serif" font-weight="900">
+<rect x="15" y="25" width="1470" height="250" rx="20" fill="none" stroke="#d68fc0" stroke-width="10"/>
+<text x="750" y="210" text-anchor="middle" font-size="185" letter-spacing="2" fill="#d68fc0">fussycat<tspan font-size="92" letter-spacing="1" dx="6" dy="-46">.app</tspan></text>
+</g>
+</svg>
+</a></div>
+</header>
+<div class="wrap">
+<section class="panel" id="setup">
+<h2>Tally setup</h2>
+<div class="setup-grid">
+<div class="field"><span class="lbl">Mode</span>
+<div class="chips" id="mode-chips">
+<button class="chip" data-mode="multi" aria-pressed="true">Multiplayer</button>
+<button class="chip" data-mode="solo" aria-pressed="false">Solo</button>
+</div></div>
+<div class="field"><span class="lbl">Personal board side</span>
+<div class="chips" id="side-chips">
+<button class="chip" data-side="A" aria-pressed="true">A — The River</button>
+<button class="chip" data-side="B" aria-pressed="false">B — The Islands</button>
+<button class="chip" data-side="C" aria-pressed="false">C — Crescendo</button>
+<button class="chip" data-side="D" aria-pressed="false">D — Crescendo</button>
+</div>
+<div class="note" id="side-note" aria-live="polite"></div></div>
+<div class="field"><span class="lbl">Modules</span>
+<div class="chips" id="mod-chips">
+<button class="chip" data-mod="sanctuaries" aria-pressed="false">Sanctuaries</button>
+<button class="chip" data-mod="whispers" aria-pressed="false">Whispers</button>
+<button class="chip" data-mod="spirit" aria-pressed="false">Nature's Spirits</button>
+<button class="chip" data-mod="suns" aria-pressed="false">Solo suns</button>
+</div></div>
+<div class="field" id="spirit-kind-field" hidden><span class="lbl">Nature's Spirit type — default</span>
+<div class="chips" id="spirit-chips">
+<button class="chip" data-spirit="group" aria-pressed="true">Group-counting</button>
+<button class="chip" data-spirit="element" aria-pressed="false">Element-counting</button>
+</div>
+<p class="hint">The drawn spirit card sets each player's sun bonus — each player's exact card is picked in the tally dialog, so mixed tables stay precise.</p></div>
+</div>
+<div class="field"><span class="lbl">Players</span>
+<div class="players" id="players"></div>
+<p class="hint">Seats two to four. The cube counter tracks Animal cubes placed — they break ties.</p></div>
+<div class="actions">
+<button class="btn" id="start-btn">Tally up</button>
+<button class="btn ghost" id="reset-btn">Start fresh</button>
+</div>
+</section>
+<main id="sheet" hidden>
+<div class="sheet-scroll"><table id="tbl" aria-label="Tally sheet"></table></div>
+<p class="hint">Tap a number to change it — totals update instantly.</p>
+<div class="win-strip" id="win-strip" role="status"></div>
+<div class="sun-strip" id="sun-strip" role="status"></div>
+<div class="actions">
+<button class="btn ghost" id="back-btn">Back to setup</button>
+<button class="btn ok" id="export-btn">Copy tally</button>
+<button class="btn danger" id="reset-tally-btn">Reset tally</button>
+</div>
+</main>
+</div>
+<dialog id="dlg" aria-labelledby="d-title">
+<div class="d-head"><span class="dot" id="d-dot"></span><span class="d-title" id="d-title"></span></div>
+<p class="d-help" id="d-help"></p>
+<div id="d-body"></div>
+<div class="s-total"><span>Tallied</span><b id="d-sum">0</b></div>
+<button class="btn d-done" id="d-done">Done</button>
+</dialog>
+<footer>
+<p class="fine">Harmonies Digi ⇄ Tally</p>
+<p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.06</span></p>
+</footer>
+<script>
+'use strict';history.scrollRestoration='manual';
+(function(){
+const STORE='harmonies-tally-v1';
+const RIVER_LEN=new Map([[2,2],[3,5],[4,8],[5,11],[6,15]]);
+const TREES_A=[1,3,7],TREES_D=[2,4,9];
+const SUN_STEPS=[[160,8],[150,7],[140,6],[130,5],[110,4],[90,3],[70,2],[40,1]];
+const SIDE_NOTES={
+C:{tag:'Crescendo · Side C',text:'Buildings tallied <b>8</b> among <b>4+</b> top-token colours. Everything else follows the classic sheet.'},
+D:{tag:'Crescendo · Side D',text:'Trees tallied <b>2 / 4 / 9</b>, field groups <b>6</b> — and water tallies as your best river, Side A style. Trees and field groups stranded wholly on dry land tally <b>0</b>; the dry counters keep them logged, scoreless but seen.'}};
+const FIELD_LIMITS={
+t1:30,t2:30,t3:30,dt1:30,dt2:30,dt3:30,
+m1:30,m2:30,m3:30,iso:30,
+fg:40,dfg:40,b:40,rv:30,isl:60,
+wl:60,ws:60,m2s:20,m3s:20,f1f:40,f3f:20};
+const MAX_CARDS=4;
+const ROW_LABELS={land:'Landscapes',anim:'Animals',spirit:'Nature\u2019s Spirit',total:'Total'};
+const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
+const DIALOG_HELP={
+anim:'Enter each Animal card\u2019s released value — the number above its topmost cube-free space. A fully occupied card tallies <b>0</b>.',
+spirit:'Apply each player\u2019s Nature\u2019s Spirit rule to their finished landscape — pick the card each player drew, then count. Mountain and field presets can both be counted.'};
+const SPIRIT_RULES=[
+['m2s','Mountain spirit · height 2 mountains · ×4',20],
+['m3s','Mountain spirit · height 3 mountains · ×4',20],
+['f1f','Field spirit · groups of 1–2 yellow · ×2',40],
+['f3f','Field spirit · groups of 3+ yellow · ×10',20]];
+const state={view:'setup',mode:'multi',side:'A',
+mods:{sanctuaries:false,whispers:false,spirit:false,suns:false},
+spiritKind:'group',players:[]};
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const numIn=(n,max)=>{const v=Number(n);return Number.isFinite(v)?clamp(v,0,max):0;};
+const el=(tag,attrs,...kids)=>{
+const node=document.createElement(tag);
+if(attrs)for(const[k,v]of Object.entries(attrs)){
+if(v==null||v===false)continue;
+if(k==='class')node.className=v;
+else if(k==='text')node.textContent=v;
+else if(k==='html')node.innerHTML=v;
+else if(k==='dataset')Object.assign(node.dataset,v);
+else if(k.startsWith('on'))node.addEventListener(k.slice(2).toLowerCase(),v);
+else node.setAttribute(k,v===true?'':String(v));
+}
+for(const kid of kids.flat(Infinity)){
+if(kid==null)continue;
+if(!(kid instanceof Node))throw new TypeError('el() received a non-element child: '+String(kid));
+node.append(kid);
+}
+return node;
+};
+const isD=()=>state.side==='D';
+const isC=()=>state.side==='C';
+const isIsland=()=>state.side==='B';
+const treeVals=()=>isD()?TREES_D:TREES_A;
+const fieldVal=()=>isD()?6:5;
+const bldVal=()=>isC()?8:5;
+const riverPts=len=>len<2?0:len<=6?RIVER_LEN.get(len):15+4*(len-6);
+function freshValue(){return{t1:0,t2:0,t3:0,dt1:0,dt2:0,dt3:0,
+m1:0,m2:0,m3:0,iso:0,fg:0,dfg:0,b:0,rv:0,isl:1,wl:0,ws:0,
+m2s:0,m3s:0,f1f:0,f3f:0,spk:'group',an:[],sa:[]};}
+function freshPlayer(){return{name:'',cubes:0,v:freshValue()};}
+function syncRoster(n){
+n=clamp(n,2,4);
+while(state.players.length<n)state.players.push(freshPlayer());
+state.players.length=n;
+}
+syncRoster(2);
+const roster=()=>state.mode==='solo'?state.players.slice(0,1):state.players;
+const displayName=(p,i)=>p.name||(state.mode==='solo'?'Soloist':'Player '+(i+1));
+function scoreOf(p){
+const v=p.v,tv=treeVals();
+const trees=v.t1*tv[0]+v.t2*tv[1]+v.t3*tv[2];
+const mounts=v.m1+3*v.m2+7*v.m3;
+const fields=v.fg*fieldVal();
+const buildings=v.b*bldVal();
+const water=isIsland()?v.isl*5:riverPts(v.rv);
+const sanctuaries=state.mods.sanctuaries?v.sa.reduce((a,b)=>a+3*b,0):0;
+const whispers=state.mods.whispers?v.wl*2+v.ws*5:0;
+const land=trees+mounts+fields+buildings+water+sanctuaries+whispers;
+const animals=v.an.reduce((a,b)=>a+b,0);
+const spirit=state.mods.spirit?
+(v.m2s*4+v.m3s*4+v.f1f*2+v.f3f*10):0;
+const total=land+animals+spirit;
+return{trees,mounts,fields,buildings,water,sanctuaries,whispers,land,animals,spirit,total};
+}
+function sunBreakdown(p){
+const sc=scoreOf(p).total;
+let base=0;
+for(const[threshold,count]of SUN_STEPS){if(sc>=threshold){base=count;break;}}
+const side=state.side==='A'?1:0;
+const spirit=!state.mods.spirit?2:(p.v.spk==='group'?1:0);
+return{base,side,spirit,total:base+side+spirit};
+}
+const sunsOf=p=>sunBreakdown(p).total;
+function leaderboard(){
+let best=null,tie=false;
+for(const p of roster()){
+const t=scoreOf(p).total;
+if(!best||t>best.total){best={player:p,total:t};tie=false;}
+else if(t===best.total)tie=true;
+}
+return{best,tie};
+}
+function buildCats(){
+const cats=[
+{id:'trees',lab:'Trees',dot:'green',
+help:()=>`A green token crowns 0–2 brown. Heights tallied <b>${treeVals().join(' / ')}</b> points; bare brown tallies nothing.${isD()?' Trees on dry land tally <b>0</b> — log them on the dry counters, they add nothing.':''}`,
+subs:()=>{
+const tv=treeVals();
+const s=[
+{k:'t1',lab:`Height 1 — ${tv[0]} pt${tv[0]>1?'s':''}`,max:30},
+{k:'t2',lab:`Height 2 — ${tv[1]} pts`,max:30},
+{k:'t3',lab:`Height 3 — ${tv[2]} pts`,max:30}];
+if(isD())s.push(
+{k:'dt1',lab:'Height 1 on dry — 0 pts',max:30},
+{k:'dt2',lab:'Height 2 on dry — 0 pts',max:30},
+{k:'dt3',lab:'Height 3 on dry — 0 pts',max:30});
+return s;},
+calc:p=>{const tv=treeVals();return p.v.t1*tv[0]+p.v.t2*tv[1]+p.v.t3*tv[2];}},
+{id:'mountains',lab:'Mountains',dot:'gray',
+help:()=>'Grey stacks tally <b>1 / 3 / 7</b> points by height — but only when each stands beside another mountain. A stray tallies <b>0</b>: count it under the isolated counter so the sheet remembers it.',
+subs:()=>[
+{k:'m1',lab:'Height 1 — 1 pt',max:30},
+{k:'m2',lab:'Height 2 — 3 pts',max:30},
+{k:'m3',lab:'Height 3 — 7 pts',max:30},
+{k:'iso',lab:'Isolated mountains — 0 pts',max:30}],
+calc:p=>p.v.m1+3*p.v.m2+7*p.v.m3},
+{id:'fields',lab:'Fields',dot:'yellow',
+help:()=>`Every separate group of 2+ contiguous yellow tokens tallies <b>${fieldVal()}</b> points. A big group tallies once, just like a pair — keep your groups apart.${isD()?' A group scores as long as at least one of its tokens sits on ordinary land; groups wholly on dry land tally <b>0</b> — log them on the dry counter.':''}`,
+subs:()=>{
+const s=[{k:'fg',lab:`Ordinary groups — ${fieldVal()} pts each`,max:40}];
+if(isD())s.push({k:'dfg',lab:'Dry-only groups — 0 pts',max:40});
+return s;},
+calc:p=>p.v.fg*fieldVal()},
+{id:'buildings',lab:'Buildings',dot:'red',
+help:()=>`Each building tallies <b>${bldVal()}</b> points when ringed by at least <b>${isC()?'4':'3'}</b> different top-token colours — otherwise <b>0</b>. Unqualified buildings simply stay unlogged.`,
+subs:()=>[{k:'b',lab:`Qualifying buildings — ${bldVal()} pts each`,max:40}],
+calc:p=>p.v.b*bldVal()},
+{id:'water',lab:isIsland()?'Islands':'River',dot:'blue',
+help:()=>isIsland()
+?'Each blue-ringed island tallies <b>5</b> points. You always hold at least one island, even with no blue at all.'
+:'Only your best river tallies — measure its shortest path, ends included. Lengths 2–6 tally <b>2 / 5 / 8 / 11 / 15</b>, and every token beyond the sixth adds <b>4</b>. A lone blue token tallies <b>0</b>.',
+subs:()=>isIsland()
+?[{k:'isl',lab:'Islands — 5 pts each',min:1,max:60}]
+:[{k:'rv',lab:'Best river length (0–30)',min:0,max:30}],
+calc:p=>isIsland()?p.v.isl*5:riverPts(p.v.rv)},
+];
+if(state.mods.sanctuaries)cats.push({
+id:'sanctuaries',lab:'Sanctuaries',dot:'gold',list:true,listKey:'sa',
+help:()=>'Each completed Sanctuary tallies <b>3</b> points for every adjacent space whose top token matches either of its two colours. Sanctuaries never count as river, mountain or field.',
+maxItem:24,itemLabel:'Adjacent matching spaces',
+addLabel:'+ Add sanctuary',
+calc:p=>p.v.sa.reduce((a,b)=>a+3*b,0)});
+if(state.mods.whispers)cats.push({
+id:'whispers',lab:'Whispers',dot:'plum',
+help:()=>'A lone Whisper cube tallies <b>2</b> points; a space sharing its cube with an Animal or Spirit cube tallies <b>5</b>. Invite them to cohabit wherever you can.',
+subs:()=>[
+{k:'wl',lab:'Lone Whisper cubes — 2 pts each',max:60},
+{k:'ws',lab:'Shared spaces — 5 pts each',max:60}],
+calc:p=>p.v.wl*2+p.v.ws*5});
+return cats;
+}
+function rowDefs(){
+const rows=buildCats().map(c=>({kind:'cat',cat:c}));
+rows.push({kind:'land'},{kind:'anim'});
+if(state.mods.spirit)rows.push({kind:'spirit'});
+rows.push({kind:'total'});
+return rows;
+}
+function labelledSection(label,children){
+return el('div',{class:'psec'},
+el('span',{class:'pname',text:label}),
+children);
+}
+function chipToggle(group,current,onpick){
+const wrap=el('div',{class:'chips'});
+group.forEach(([val,label])=>{
+wrap.append(el('button',{
+type:'button','class':'chip sm',
+'aria-pressed':String(current===val),
+text:label,
+onclick:()=>onpick(val)}));
+});
+return wrap;
+}
+function spiritDialog(p){
+return[
+labelledSection('Spirit card drawn',
+[chipToggle([['group','Group-counting'],['element','Element-counting']],p.v.spk,
+kind=>{p.v.spk=kind;save();renderVerdicts();openDialog('spirit');})]),
+...SPIRIT_RULES.map(([key,text,max])=>stepper(p.v[key],0,max,
+n=>{p.v[key]=n;save();refreshSum();},text))];
+}
+function listDialog(cat,p,label){
+const isAn=cat.id==='anim';
+const key=cat.listKey,values=p.v[key],cap=isAn?MAX_CARDS:Infinity;
+const rows=values.map((val,j)=>el('div',{class:'list-row'},
+stepper(val,0,isAn?30:cat.maxItem,
+n=>{values[j]=n;save();refreshSum();},
+isAn?'Card '+(j+1):cat.itemLabel+(values.length>1?' '+(j+1):'')),
+el('button',{'class':'del',text:'×','aria-label':(isAn?'Remove card ':'Remove entry ')+(j+1)+' from '+label,
+onclick:()=>{values.splice(j,1);save();openDialog(cat.id);renderSheet();}})));
+rows.push(el('button',{'class':'add',
+text:isAn?'+ Add card ('+MAX_CARDS+' max above your board)':cat.addLabel,
+disabled:values.length>=cap,
+onclick:()=>{if(values.length<cap){values.push(0);save();openDialog(cat.id);renderSheet();}}}));
+return rows;
+}
+function renderPlayers(){
+const host=$('#players');
+host.textContent='';
+const list=roster();
+list.forEach((p,i)=>{
+const count=el('b',{text:p.cubes});
+const bump=delta=>{p.cubes=Math.max(0,p.cubes+delta);count.textContent=p.cubes;save();};
+host.append(el('div',{'class':'pcell'},
+el('input',{value:p.name,maxlength:18,placeholder:displayName(p,i),
+'aria-label':'Player '+(i+1)+' name',
+oninput:e=>{p.name=e.target.value.trim();save();}}),
+el('div',{'class':'cubes-row'},
+el('span',{text:'Animal cubes'}),
+el('span',{'class':'grip'},
+el('button',{'class':'mini-btn',text:'−','aria-label':'Remove a cube from '+displayName(p,i),onclick:()=>bump(-1)}),
+count,
+el('button',{'class':'mini-btn',text:'+','aria-label':'Add a cube to '+displayName(p,i),onclick:()=>bump(1)}))),
+state.mode==='multi'&&state.players.length>2
+?el('button',{'class':'rm',text:'×','aria-label':'Remove '+displayName(p,i)+' from the tally',
+onclick:()=>{state.players.splice(i,1);save();renderPlayers();}})
+:null));
+});
+if(state.mode==='multi'&&state.players.length<4){
+host.append(el('button',{'class':'add slot',
+text:'+ Add player ('+state.players.length+' of 4 seated)',
+onclick:()=>{syncRoster(state.players.length+1);save();renderPlayers();}}));
+}
+}
+function stepper(value,min,max,onstep,label){
+let held=clamp(value,min,max);
+const down=el('button',{'class':'mini-btn',text:'−',
+onclick:()=>{held=clamp(held-1,min,max);onstep(held);paint();}});
+const up=el('button',{'class':'mini-btn',text:'+',
+onclick:()=>{held=clamp(held+1,min,max);onstep(held);paint();}});
+const num=el('b',{'class':'s-val',text:held});
+const paint=()=>{num.textContent=held;down.disabled=held<=min;up.disabled=held>=max;};
+const wrap=el('div',{'class':'stp'},el('span',{'class':'s-lab',text:label}),down,num,up);
+paint();
+return wrap;
+}
+function renderSheet(){
+const tbl=$('#tbl');
+tbl.textContent='';
+const list=roster();
+tbl.append(el('thead',{},el('tr',{},
+el('th',{scope:'col',text:'Landscape'}),
+...list.map((p,i)=>el('th',{scope:'col',text:displayName(p,i)})))));
+const body=el('tbody');
+for(const row of rowDefs()){
+const tr=el('tr');
+if(row.kind==='cat'){
+const c=row.cat;
+tr.append(el('td',{},el('span',{'class':'rowlab',
+html:'<span class="dot '+c.dot+'"></span>'+c.lab})));
+list.forEach((p,i)=>{
+tr.append(tallyCell({text:c.calc(p),'aria-label':'Tally '+c.lab+' for '+displayName(p,i),onclick:()=>openDialog(c.id)}));
+});
+}else if(row.kind==='land'){
+tr.className='subrow';
+tr.append(el('td',{text:ROW_LABELS.land}),...list.map(p=>el('td',{text:scoreOf(p).land})));
+}else if(row.kind==='total'){
+tr.append(el('td',{text:ROW_LABELS.total}),...list.map(p=>el('td',{'class':'total',text:scoreOf(p).total})));
+}else{
+const lab=row.kind==='anim'?'Animals':ROW_LABELS.spirit;
+tr.append(el('td',{text:lab}),
+...list.map((p,i)=>tallyCell({text:row.kind==='anim'?scoreOf(p).animals:scoreOf(p).spirit,
+'aria-label':'Tally '+lab+' for '+displayName(p,i),onclick:()=>openDialog(row.kind)})));
+}
+body.append(tr);
+}
+tbl.append(body);
+renderVerdicts();
+}
+function tallyCell(opts){
+const td=el('td',{'class':'cellval',tabindex:0,role:'button',...opts});
+const open=opts.onclick;
+td.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+return td;
+}
+function renderVerdicts(){
+const win=$('#win-strip'),sun=$('#sun-strip');
+if(state.mode==='multi'&&roster().length>1){
+const{best,tie}=leaderboard();
+const bi=state.players.indexOf(best.player);
+win.style.display='block';
+win.textContent=tie
+?`Tied at ${best.total} points — most Animal cubes placed wins. Still tied? Victory is shared.`
+:`${displayName(best.player,bi)} leads the harmony with ${best.total} points.`;
+}else win.style.display='none';
+if(state.mode==='solo'||state.mods.suns){
+sun.style.display='block';
+if(state.mode==='solo'){
+const p=roster()[0],s=scoreOf(p),sb=sunBreakdown(p);
+sun.innerHTML=`<span class="sun-big">${sb.total} sun${sb.total===1?'':'s'}</span> — ${s.total} points · side ${state.side} +${sb.side} · spirit +${sb.spirit}`;
+}else{
+sun.textContent=roster().map((p,i)=>`${displayName(p,i)}: ${sunsOf(p)} suns`).join(' · ');
+}
+}else sun.style.display='none';
+}
+let dialogKey=null;
+function openDialog(key){
+dialogKey=key;
+const cat=buildCats().find(c=>c.id===key);
+$('#d-dot').className='dot '+(cat?cat.dot:'plum');
+$('#d-title').textContent=cat?cat.lab:DIALOG_TITLES[key];
+$('#d-help').innerHTML=cat?cat.help():DIALOG_HELP[key];
+const body=$('#d-body');
+body.textContent='';
+roster().forEach((p,i)=>{
+const label=displayName(p,i);
+let kids;
+if(key==='spirit')kids=spiritDialog(p);
+else if(cat&&cat.list)kids=listDialog(cat,p,label);
+else if(key==='anim')kids=listDialog({id:'anim',listKey:'an'},p,label);
+else kids=cat.subs().map(s=>stepper(p.v[s.k],s.min||0,s.max,
+n=>{p.v[s.k]=n;save();refreshSum();},s.lab));
+body.append(labelledSection(label,kids));
+});
+refreshSum();
+if(!$('#dlg').open)$('#dlg').showModal();
+}
+function refreshSum(){
+const cat=buildCats().find(c=>c.id===dialogKey);
+const total=roster().reduce((acc,p)=>{
+if(dialogKey==='anim')return acc+scoreOf(p).animals;
+if(dialogKey==='spirit')return acc+scoreOf(p).spirit;
+return acc+(cat?cat.calc(p):0);
+},0);
+$('#d-sum').textContent=total;
+}
+$('#d-done').addEventListener('click',()=>$('#dlg').close());
+$('#dlg').addEventListener('close',renderSheet);
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(err){}}
+function load(){
+try{
+const raw=localStorage.getItem(STORE);
+if(!raw)return;
+const saved=JSON.parse(raw);
+Object.assign(state,saved);
+if(state.mode!=='multi'&&state.mode!=='solo')state.mode='multi';
+if(!['A','B','C','D'].includes(state.side))state.side='A';
+if(state.spiritKind!=='group'&&state.spiritKind!=='element')state.spiritKind='group';
+if(state.view!=='setup'&&state.view!=='sheet')state.view='setup';
+state.mods=Object.assign({sanctuaries:false,whispers:false,spirit:false,suns:false},state.mods);
+['sanctuaries','whispers','spirit','suns'].forEach(k=>{state.mods[k]=Boolean(state.mods[k]);});
+if(!Array.isArray(state.players))state.players=[];
+state.players=state.players.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
+state.players.forEach(p=>{
+if(typeof p.name!=='string')p.name='';
+p.cubes=Number.isFinite(p.cubes)?clamp(p.cubes,0,200):0;
+const kept=p.v&&typeof p.v==='object'&&!Array.isArray(p.v)?p.v:{};
+p.v=freshValue();
+for(const[k,max]of Object.entries(FIELD_LIMITS)){
+if(k in kept)p.v[k]=numIn(kept[k],max);
+}
+p.v.isl=Math.max(1,p.v.isl);
+if(kept.spk!=='group'&&kept.spk!=='element')p.v.spk=state.spiritKind;
+p.v.an=(Array.isArray(kept.an)?kept.an:[]).slice(0,MAX_CARDS).map(n=>numIn(n,30));
+p.v.sa=(Array.isArray(kept.sa)?kept.sa:[]).slice(0,16).map(n=>numIn(n,24));
+});
+syncRoster(Math.max(2,state.players.length));
+}catch(err){}
+}
+function paintSideNote(){
+const note=$('#side-note');
+const info=SIDE_NOTES[state.side];
+if(!info){note.className='note';note.textContent='';return;}
+note.className='note show';
+note.innerHTML='<h3>'+info.tag+'</h3><p>'+info.text+'</p>';
+}
+function paintChips(){
+$$('#mode-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+$$('#side-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===state.side)));
+$$('#mod-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(Boolean(state.mods[b.dataset.mod]))));
+$$('#spirit-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spirit===state.spiritKind)));
+$('#spirit-kind-field').hidden=!(state.mods.spirit&&state.mods.suns);
+paintSideNote();
+}
+$$('#mode-chips .chip').forEach(b=>b.addEventListener('click',()=>{
+if(state.mode===b.dataset.mode)return;
+state.mode=b.dataset.mode;
+if(state.mode==='solo')state.mods.suns=true;
+paintChips();
+renderPlayers();
+save();
+}));
+$$('#side-chips .chip').forEach(b=>b.addEventListener('click',()=>{
+state.side=b.dataset.side;
+if(state.side==='B')state.players.forEach(p=>{p.v.isl=Math.max(1,p.v.isl);});
+paintChips();save();
+if(state.view==='sheet')renderSheet();
+}));
+$$('#mod-chips .chip').forEach(b=>b.addEventListener('click',()=>{
+state.mods[b.dataset.mod]=!state.mods[b.dataset.mod];
+paintChips();save();
+if(state.view==='sheet')renderSheet();
+}));
+$$('#spirit-chips .chip').forEach(b=>b.addEventListener('click',()=>{
+state.spiritKind=b.dataset.spirit;
+state.players.forEach(p=>{p.v.spk=state.spiritKind;});
+paintChips();save();
+}));
+const setView=view=>{
+state.view=view;
+$('#setup').hidden=view!=='setup';
+$('#sheet').hidden=view!=='sheet';
+save();
+if(view==='sheet')renderSheet();
+window.scrollTo(0,0);
+};
+$('#start-btn').addEventListener('click',()=>setView('sheet'));
+$('#back-btn').addEventListener('click',()=>setView('setup'));
+$('#reset-tally-btn').addEventListener('click',()=>{
+if(!confirm('Reset all tally points? Player names and animal cubes are kept.'))return;
+roster().forEach(p=>{
+const spk=p.v.spk;
+p.v=freshValue();
+p.v.spk=spk;
+});
+renderSheet();
+save();
+});
+$('#reset-btn').addEventListener('click',()=>{
+if(!confirm('Start completely fresh? Setup and tally sheet both reset.'))return;
+state.view='setup';
+state.mode='multi';
+state.side='A';
+state.mods={sanctuaries:false,whispers:false,spirit:false,suns:false};
+state.spiritKind='group';
+state.players=[];
+syncRoster(2);
+$('#setup').hidden=false;
+$('#sheet').hidden=true;
+paintChips();
+renderPlayers();
+save();
+});
+function copyText(text){
+if(navigator.clipboard&&window.isSecureContext)
+return navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+return fallbackCopy(text);
+}
+function fallbackCopy(text){
+const ta=document.createElement('textarea');
+ta.value=text;
+ta.setAttribute('readonly','');
+ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+document.body.append(ta);
+ta.select();
+try{return document.execCommand('copy')?Promise.resolve():Promise.reject();}
+finally{ta.remove();}
+}
+$('#export-btn').addEventListener('click',()=>{
+const modsActive=[
+state.mods.sanctuaries&&'Sanctuaries',
+state.mods.whispers&&'Whispers',
+state.mods.spirit&&'Nature\u2019s Spirits'
+].filter(Boolean).join(', ')||'core game';
+const lines=['Harmonies Digi ⇄ Tally','Side '+state.side+' · '+modsActive+' · '+(state.mode==='solo'?'solo':'multiplayer'),''];
+const list=roster();
+const safeName=n=>n.replace(/[|\n\r]/g,' ').trim();
+const nameAt=(p,i)=>safeName(p.name)||(state.mode==='solo'?'Soloist':'Player '+(i+1));
+lines.push(['Landscape',...list.map((p,i)=>nameAt(p,i))].join(' | '));
+for(const row of rowDefs()){
+const nameOf=row.kind==='cat'?row.cat.lab:ROW_LABELS[row.kind];
+const vals=list.map(p=>{
+const s=scoreOf(p);
+switch(row.kind){
+case 'land':return s.land;
+case 'anim':return s.animals;
+case 'spirit':return s.spirit;
+case 'total':return s.total;
+default:return row.cat.calc(p);
+}});
+lines.push([nameOf,...vals].join(' | '));
+}
+if(state.mode==='solo'||state.mods.suns)
+list.forEach((p,i)=>lines.push(nameAt(p,i)+': '+sunsOf(p)+' suns'));
+copyText(lines.join('\n')).then(()=>{
+$('#export-btn').textContent='Copied \u2713';
+setTimeout(()=>{$('#export-btn').textContent='Copy tally';},1600);
+}).catch(()=>{
+$('#export-btn').textContent='Copy failed — copy manually';
+setTimeout(()=>{$('#export-btn').textContent='Copy tally';},2600);
+});
+});
+load();
+paintChips();
+renderPlayers();
+if(state.view==='sheet')setView('sheet');
+})();
+</script>
+</body>
+</html>
