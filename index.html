@@ -51,7 +51,8 @@ h2{font-size:clamp(15px,2vw,18px);text-transform:uppercase;letter-spacing:.14em;
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{appearance:none;border:1px solid var(--card-edge);background:var(--bg-deep);color:var(--mut);
 padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer;transition:.18s;letter-spacing:.02em}
-.chip:hover{color:var(--ink);border-color:var(--dim)}
+.chip:not(:disabled):hover{color:var(--ink);border-color:var(--dim)}
+.chip:disabled{cursor:default}
 .chip[aria-pressed=true]{background:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);border-color:#5e1d47;color:#fff}
 .chip.sm{padding:7px 15px;font-size:14px}
 .field{margin-top:22px}
@@ -219,7 +220,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.13</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.15</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -530,14 +531,10 @@ win.textContent=tie
 ?`Tied at ${best.total} points — most Animal cubes placed wins. Still tied? Victory is shared.`
 :`${displayName(best.player,bi)} leads the harmony with ${best.total} points.`;
 }else win.style.display='none';
-if(state.mode==='solo'||state.mods.suns){
-sun.style.display='block';
 if(state.mode==='solo'){
 const p=roster()[0],s=scoreOf(p),sb=sunBreakdown(p);
+sun.style.display='block';
 sun.innerHTML=`<span class="sun-big">${sb.total} sun${sb.total===1?'':'s'}</span> — ${s.total} points · side ${state.side} +${sb.side} · spirit +${sb.spirit}`;
-}else{
-sun.textContent=roster().map((p,i)=>`${displayName(p,i)}: ${sunsOf(p)} suns`).join(' · ');
-}
 }else sun.style.display='none';
 }
 let dialogKey=null;
@@ -597,6 +594,7 @@ if(state.spiritKind!=='group'&&state.spiritKind!=='element')state.spiritKind='gr
 if(state.view!=='setup'&&state.view!=='sheet')state.view='setup';
 state.mods=Object.assign({sanctuaries:false,whispers:false,spirit:false,suns:false},state.mods);
 ['sanctuaries','whispers','spirit','suns'].forEach(k=>{state.mods[k]=Boolean(state.mods[k]);});
+state.mods.suns=state.mode==='solo';
 if(!Array.isArray(state.players))state.players=[];
 state.players=state.players.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
 state.players.forEach(p=>{
@@ -625,7 +623,12 @@ note.innerHTML='<h3>'+info.tag+'</h3><p>'+info.text+'</p>';
 function paintChips(){
 $$('#mode-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
 $$('#side-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===state.side)));
-$$('#mod-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(Boolean(state.mods[b.dataset.mod]))));
+$$('#mod-chips .chip').forEach(b=>{
+const isSuns=b.dataset.mod==='suns';
+b.setAttribute('aria-pressed',String(Boolean(state.mods[b.dataset.mod])));
+b.disabled=isSuns;
+b.title=isSuns?(state.mode==='solo'?'Suns are always scored in Solo mode':'Suns are scored in Solo games only'):null;
+});
 $$('#spirit-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spirit===state.spiritKind)));
 $('#spirit-kind-field').hidden=!(state.mods.spirit&&state.mods.suns);
 paintSideNote();
@@ -633,7 +636,7 @@ paintSideNote();
 $$('#mode-chips .chip').forEach(b=>b.addEventListener('click',()=>{
 if(state.mode===b.dataset.mode)return;
 state.mode=b.dataset.mode;
-if(state.mode==='solo')state.mods.suns=true;
+state.mods.suns=state.mode==='solo';
 paintChips();
 renderPlayers();
 save();
@@ -729,7 +732,7 @@ default:return row.cat.calc(p);
 }});
 lines.push([nameOf,...vals].join(' | '));
 }
-if(state.mode==='solo'||state.mods.suns)
+if(state.mode==='solo')
 list.forEach((p,i)=>lines.push(nameAt(p,i)+': '+sunsOf(p)+' suns'));
 const flash=(label,ms)=>{$('#export-btn').textContent=label;
 clearTimeout(exportTimer);
