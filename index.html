@@ -223,7 +223,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.18</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.20</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -241,6 +241,7 @@ m1:30,m2:30,m3:30,iso:30,
 fg:40,dfg:40,b:40,rv:30,isl:60,
 wl:60,ws:60,spx:240};
 const MAX_CARDS=4;
+const MAX_SANCT=16;
 const ROW_LABELS={land:'Landscapes subtotal',anim:'Animals',spirit:'Nature\u2019s Spirit',total:'Total'};
 const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
 const PAWS={
@@ -371,7 +372,7 @@ subs:()=>isIsland()
 calc:p=>isIsland()?p.v.isl*5:riverPts(p.v.rv)},
 ];
 if(state.mods.sanctuaries)cats.push({
-id:'sanctuaries',lab:'Sanctuaries',dot:'gold',list:true,listKey:'sa',
+id:'sanctuaries',lab:'Sanctuaries',dot:'gold',list:true,listKey:'sa',listMax:MAX_SANCT,
 help:()=>'Each completed Sanctuary tallies <b>3</b> points for every linked space whose top token matches either of its two colours. Sanctuaries never count as river, mountain or field.',
 maxItem:24,itemLabel:'Linked matching spaces <b>(3 pts each)</b>',
 addLabel:'+ Add sanctuary',
@@ -421,7 +422,7 @@ kind=>{p.v.spk=kind;save();renderVerdicts();openDialog('spirit');},'p'+i+':spk')
 return kids;}
 function listDialog(cat,p,label){
 const isAn=cat.id==='anim';
-const key=cat.listKey,values=p.v[key],cap=isAn?MAX_CARDS:Infinity;
+const key=cat.listKey,values=p.v[key],cap=isAn?MAX_CARDS:(cat.listMax||Infinity);
 const base='p'+roster().indexOf(p)+':'+key;
 const rows=values.map((val,j)=>{
 const step=stepper(val,0,isAn?30:cat.maxItem,
@@ -539,8 +540,12 @@ sun.innerHTML=`<span class="sun-big">${sb.total} sun${sb.total===1?'':'s'}</span
 }else sun.style.display='none';
 }
 let dialogKey=null;
+let sheetAnchor=null;
 function openDialog(key){
 dialogKey=key;
+const openerRow=document.activeElement&&document.activeElement.closest?
+document.activeElement.closest('.rowhead'):null;
+if(openerRow)sheetAnchor=Array.from($$('.rowhead')).indexOf(openerRow);
 const prior=document.activeElement&&document.activeElement.closest?
 document.activeElement.closest('[data-fx]'):null;
 const focusKey=prior?prior.dataset.fx:null;
@@ -589,7 +594,11 @@ row.append(wrap);
 }
 $('#d-done').addEventListener('click',()=>$('#dlg').close());
 $('#d-tick').addEventListener('click',()=>$('#dlg').close());
-$('#dlg').addEventListener('close',renderSheet);
+$('#dlg').addEventListener('close',()=>{
+renderSheet();
+const home=sheetAnchor==null?null:$$('.rowhead')[sheetAnchor];
+if(home)home.focus();
+});
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(err){}}
 function load(){
 try{
@@ -615,11 +624,11 @@ for(const[k,max]of Object.entries(FIELD_LIMITS)){
 if(k in kept)p.v[k]=numIn(kept[k],max);
 }
 p.v.isl=Math.max(1,p.v.isl);
-if(kept.spk!=='group'&&kept.spk!=='element')p.v.spk=state.spiritKind;
+p.v.spk=kept.spk==='group'||kept.spk==='element'?kept.spk:state.spiritKind;
 if(!('spx' in kept)&&state.mods.spirit)
 p.v.spx=clamp(numIn(kept.m2s,20)*4+numIn(kept.m3s,20)*4+numIn(kept.f1f,40)*2+numIn(kept.f3f,20)*10,0,240);
 p.v.an=(Array.isArray(kept.an)?kept.an:[]).slice(0,MAX_CARDS).map(n=>numIn(n,30));
-p.v.sa=(Array.isArray(kept.sa)?kept.sa:[]).slice(0,16).map(n=>numIn(n,24));
+p.v.sa=(Array.isArray(kept.sa)?kept.sa:[]).slice(0,MAX_SANCT).map(n=>numIn(n,24));
 });
 syncRoster(Math.max(2,state.players.length));
 }catch(err){}
