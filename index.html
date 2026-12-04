@@ -95,7 +95,10 @@ tbody tr:last-child td{border-bottom:none}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 .dot.green{background:var(--t-green)}.dot.gray{background:var(--t-gray)}.dot.yellow{background:var(--t-yellow)}
 .dot.red{background:var(--t-red)}.dot.blue{background:var(--t-blue)}
-.paw{width:24px;height:24px;flex:none}.paw.brown{fill:#8a5a3a}.paw.white{fill:var(--ink)}.dot.plum{background:var(--plum)}.dot.gold{background:var(--warn)}
+.paw{width:24px;height:24px;flex:none}.paw.brown{fill:#8a5a3a}.paw.white{fill:var(--ink)}
+.link-mark{width:22px;height:22px;flex:none;fill:var(--t-gray)}
+.d-link:empty{display:none}
+.dot.plum{background:var(--plum)}.dot.gold{background:var(--warn)}
 .val{font-size:19px;font-weight:600}
 td.total{font-weight:700;color:var(--teal);font-size:21px}
 tr.subrow td{color:var(--mut);font-size:16px}
@@ -214,7 +217,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 </main>
 </div>
 <dialog id="dlg" aria-labelledby="d-title">
-<div class="d-head"><span class="dot" id="d-dot"></span><span class="d-title" id="d-title"></span><button class="d-tick" id="d-tick" aria-label="Save and close" title="Save and close">&#10003;</button></div>
+<div class="d-head"><span class="dot" id="d-dot" aria-hidden="true"></span><span class="d-link" id="d-link"></span><span class="d-title" id="d-title"></span><button class="d-tick" id="d-tick" aria-label="Save and close" title="Save and close">&#10003;</button></div>
 <p class="d-help" id="d-help"></p>
 <div id="d-body"></div>
 <div class="s-total" id="d-sum-row"><span>Tallied</span></div>
@@ -223,7 +226,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.20</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.22</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -240,7 +243,8 @@ t1:30,t2:30,t3:30,dt1:30,dt2:30,dt3:30,
 m1:30,m2:30,m3:30,iso:30,
 fg:40,dfg:40,b:40,rv:30,isl:60,
 wl:60,ws:60,spx:240};
-const MAX_CARDS=4;
+const LINK_MARK='<svg class="link-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a4 4 0 0 1 5.66 0l3.34 3.34a4 4 0 0 1-5.66 5.66l-1.4-1.42 1.41-1.41 1.42 1.41a2 2 0 1 0 2.83-2.83L14.49 5.4a2 2 0 1 0-2.83 2.83l1.41 1.42-1.41 1.41-1.42-1.41A4 4 0 0 1 10 5Zm4 14a4 4 0 0 1-5.66 0l-3.33-3.34a4 4 0 0 1 5.65-5.66l1.42 1.42-1.42 1.41L8.24 12.4a2 2 0 1 0-2.83 2.83l3.34 3.34a2 2 0 1 0 2.83-2.83l-1.42-1.41 1.42-1.42 1.41 1.42A4 4 0 0 1 14 19Z"/></svg>';
+const MAX_CARDS=16;
 const MAX_SANCT=16;
 const ROW_LABELS={land:'Landscapes subtotal',anim:'Animals',spirit:'Nature\u2019s Spirit',total:'Total'};
 const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
@@ -249,7 +253,7 @@ brown:'<svg class="paw brown" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 white:'<svg class="paw white" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>'};
 const DIALOG_HELP={
 anim:'Enter each Animal card\u2019s released value — the number above its topmost cube-free space. A fully occupied card tallies <b>0</b>.',
-spirit:'Tap in the points each player\u2019s spirit card grants for their finished landscape — every card is its own puzzle, so the sheet simply records the result.'};
+spirit:'Each spirit card has its own way of earning extra points from your landscape. Add up what the card granted, and tap the total in here.'};
 const state={view:'setup',mode:'multi',side:'A',
 mods:{sanctuaries:false,whispers:false,spirit:false,suns:false},
 spiritKind:'group',players:[]};
@@ -343,15 +347,15 @@ if(isD())s.push(
 {k:'dt3',lab:'Green on 2 brown, dry <b>(0 pts)</b>',max:30});
 return s;},
 calc:p=>{const tv=treeVals();return p.v.t1*tv[0]+p.v.t2*tv[1]+p.v.t3*tv[2];}},
-{id:'mountains',lab:'Mountains',dot:'gray',
+{id:'mountains',lab:'Mountains',dot:'gray',link:true,
 help:()=>'Grey stacks tally <b>1 / 3 / 7</b> points by height — but only when linked to another mountain. An unlinked stack tallies <b>0</b>: log it under the isolated counter so the sheet remembers it.',
 subs:()=>[
-{k:'m1',lab:'Lone grey <b>(1 pt)</b>',max:30},
-{k:'m2',lab:'Grey on 1 grey <b>(3 pts)</b>',max:30},
-{k:'m3',lab:'Grey on 2 grey <b>(7 pts)</b>',max:30},
+{k:'m1',lab:'Height 1 <b>(1 pt)</b>',max:30},
+{k:'m2',lab:'Height 2 <b>(3 pts)</b>',max:30},
+{k:'m3',lab:'Height 3 <b>(7 pts)</b>',max:30},
 {k:'iso',lab:'Isolated mountains <b>(0 pts)</b>',max:30}],
 calc:p=>p.v.m1+3*p.v.m2+7*p.v.m3},
-{id:'fields',lab:'Fields',dot:'yellow',
+{id:'fields',lab:'Fields',dot:'yellow',link:true,
 help:()=>`Every separate group of 2+ linked yellow tokens tallies <b>${fieldVal()}</b> points. A big group tallies once, just like a pair — keep your groups apart.${isD()?' A group scores as long as at least one of its tokens sits on ordinary land; groups wholly on dry land tally <b>0</b> — log them on the dry counter.':''}`,
 subs:()=>{
 const s=[{k:'fg',lab:`Field groups <b>(${fieldVal()} pts each)</b>`,max:40}];
@@ -359,20 +363,20 @@ if(isD())s.push({k:'dfg',lab:'Groups wholly on dry <b>(0 pts)</b>',max:40});
 return s;},
 calc:p=>p.v.fg*fieldVal()},
 {id:'buildings',lab:'Buildings',dot:'red',
-help:()=>`A building is 1 red token placed on top of 1 brown, grey or red token. Each qualifying building tallies <b>${bldVal()}</b> points when ringed by at least <b>${isC()?'4':'3'}</b> different top-token colours — otherwise <b>0</b>. Unqualified buildings simply stay unlogged.`,
+help:()=>`A building is 1 red token placed on top of 1 brown, grey or red token. Each qualifying building tallies <b>${bldVal()}</b> points when ringed by at least <b>${isC()?'4':'3'}</b> different top-token colours, red included — otherwise <b>0</b>. Unqualified buildings simply stay unlogged.`,
 subs:()=>[{k:'b',lab:`Qualifying buildings <b>(${bldVal()} pts each)</b>`,max:40}],
 calc:p=>p.v.b*bldVal()},
-{id:'water',lab:isIsland()?'Islands':'River',dot:'blue',
+{id:'water',lab:isIsland()?'Islands':'River',dot:'blue',link:!isIsland(),
 help:()=>isIsland()
 ?'Each blue-ringed island tallies <b>5</b> points. You always hold at least one island, even with no blue at all.'
-:'Only your best river tallies — measure its shortest path, ends included. Lengths 2–6 tally <b>2 / 5 / 8 / 11 / 15</b>, and every token beyond the sixth adds <b>4</b>. A lone blue token tallies <b>0</b>.',
+:'Only your best river tallies — count the blue tokens along its shortest path. Lengths 2–6 tally <b>2 / 5 / 8 / 11 / 15</b>, and every token beyond the sixth adds <b>4</b>. A lone blue token tallies <b>0</b>.',
 subs:()=>isIsland()
 ?[{k:'isl',lab:'Islands <b>(5 pts each)</b>',min:1,max:60}]
 :[{k:'rv',lab:'Best river length',min:0,max:30}],
 calc:p=>isIsland()?p.v.isl*5:riverPts(p.v.rv)},
 ];
 if(state.mods.sanctuaries)cats.push({
-id:'sanctuaries',lab:'Sanctuaries',dot:'gold',list:true,listKey:'sa',listMax:MAX_SANCT,
+id:'sanctuaries',lab:'Sanctuaries',dot:'gold',link:true,list:true,listKey:'sa',listMax:MAX_SANCT,
 help:()=>'Each completed Sanctuary tallies <b>3</b> points for every linked space whose top token matches either of its two colours. Sanctuaries never count as river, mountain or field.',
 maxItem:24,itemLabel:'Linked matching spaces <b>(3 pts each)</b>',
 addLabel:'+ Add sanctuary',
@@ -434,7 +438,7 @@ el('button',{'class':'del',text:'×','aria-label':(isAn?'Remove card ':'Remove e
 dataset:{fx:base+':'+j+':del'},
 onclick:()=>{values.splice(j,1);save();openDialog(cat.id);renderSheet();}}));});
 rows.push(el('button',{'class':'add',dataset:{fx:base+':add'},
-text:isAn?'+ Add card ('+MAX_CARDS+' max above your board)':cat.addLabel,
+text:isAn?'+ Add card':cat.addLabel,
 disabled:values.length>=cap,
 onclick:()=>{if(values.length<cap){values.push(0);save();openDialog(cat.id);renderSheet();}}}));
 return rows;
@@ -476,7 +480,7 @@ const down=el('button',{'class':'mini-btn',text:'−',
 onclick:()=>{held=clamp(held-1,min,max);onstep(held);paint();}});
 const up=el('button',{'class':'mini-btn',text:'+',
 onclick:()=>{held=clamp(held+1,min,max);onstep(held);paint();}});
-const num=el('b',{'class':'s-val',text:held});
+const num=el('b',{'class':'s-val','aria-live':'polite',text:held});
 const paint=()=>{num.textContent=held;down.disabled=held<=min;up.disabled=held>=max;};
 const wrap=el('div',{'class':'stp'},el('span',{'class':'s-lab',html:label}),down,num,up);
 paint();
@@ -551,6 +555,7 @@ document.activeElement.closest('[data-fx]'):null;
 const focusKey=prior?prior.dataset.fx:null;
 const cat=buildCats().find(c=>c.id===key);
 $('#d-dot').className='dot '+(cat?cat.dot:'plum');
+$('#d-link').innerHTML=cat&&cat.link?LINK_MARK:'';
 $('#d-title').textContent=cat?cat.lab:DIALOG_TITLES[key];
 $('#d-help').innerHTML=cat?cat.help():DIALOG_HELP[key];
 const body=$('#d-body');
@@ -605,7 +610,7 @@ try{
 const raw=localStorage.getItem(STORE);
 if(!raw)return;
 const saved=JSON.parse(raw);
-Object.assign(state,saved);
+['view','mode','side','spiritKind','mods','players'].forEach(k=>{if(k in saved)state[k]=saved[k];});
 if(state.mode!=='multi'&&state.mode!=='solo')state.mode='multi';
 if(!['A','B','C','D'].includes(state.side))state.side='A';
 if(state.spiritKind!=='group'&&state.spiritKind!=='element')state.spiritKind='group';
@@ -647,7 +652,8 @@ $$('#mod-chips .chip').forEach(b=>{
 const isSuns=b.dataset.mod==='suns';
 b.setAttribute('aria-pressed',String(Boolean(state.mods[b.dataset.mod])));
 b.disabled=isSuns;
-b.title=isSuns?(state.mode==='solo'?'Suns are always scored in Solo mode':'Suns are scored in Solo games only'):null;
+if(isSuns)b.title=state.mode==='solo'?'Suns are always scored in Solo mode':'Suns are scored in Solo games only';
+else b.removeAttribute('title');
 });
 $$('#spirit-chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spirit===state.spiritKind)));
 $('#spirit-kind-field').hidden=!(state.mods.spirit&&state.mods.suns);
