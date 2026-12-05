@@ -106,6 +106,7 @@ tr.subrow td{color:var(--mut);font-size:16px}
 .sun-strip{display:none;margin-top:14px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(248,198,75,.12),rgba(248,198,75,.04));border:1px solid rgba(248,198,75,.4);font-size:16px}
 .sun-big{font-size:28px;font-weight:700;color:var(--warn)}
 .hint{font-size:14px;color:var(--mut);margin-top:10px;line-height:1.6}
+.hint-lead{margin:0 0 12px}.hint .star{width:17px;height:17px;vertical-align:-3px;margin-right:8px;fill:var(--warn)}
 .note{display:none;margin-top:14px;padding:14px 18px;background:var(--bg-deep);border:1px solid var(--card-edge);border-radius:12px}
 .note.show{display:block}
 .note h3{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:8px;font-weight:600}
@@ -205,8 +206,8 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 </div>
 </section>
 <main id="sheet" hidden>
+<p class="hint hint-lead"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.3l-6.3 3.6 1.4-7.1L1.8 8.9 9 8.1l3-6.6Z"/></svg>Tap a category below to tally it — totals tally automatically.</p>
 <div class="sheet-scroll"><table id="tbl" aria-label="Tally sheet"></table></div>
-<p class="hint">Tap a category to tally it — totals update instantly.</p>
 <div class="win-strip" id="win-strip" role="status"></div>
 <div class="sun-strip" id="sun-strip" role="status"></div>
 <div class="actions">
@@ -226,7 +227,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.25</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.26</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -284,7 +285,7 @@ const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
 const PAW=c=>'<svg class="paw '+c+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>';
 const DIALOG_HELP={
 anim:'Enter each Animal card\u2019s released value — the number above its topmost cube-free space. A fully occupied card tallies <b>0</b>.',
-spirit:'Tap your Spirit card, then log each line as many times as your board shows it. <b>The points only count once the card is completed</b> and its Animal cube sits on its habitat. <b>Cat and Stork are read two ways across printings and rulings — pick the variant that matches your physical card.</b>'};
+spirit:'Tap your Spirit card, then log each line as many times as your board shows it. The <b>points only count once the card is completed</b> and its Animal cube sits on its habitat. <b>Cat and Stork cards vary across printings and rulings</b> — <b>pick the variant that matches your actual card.</b>'};
 const state={view:'setup',mode:'multi',side:'A',
 mods:{sanctuaries:false,whispers:false,spirit:false,suns:false},
 spiritKind:'group',players:[]};
@@ -534,7 +535,7 @@ const tbl=$('#tbl');
 tbl.textContent='';
 const list=roster();
 tbl.append(el('thead',{},el('tr',{},
-el('th',{scope:'col',text:'Landscape'}),
+el('th',{scope:'col',text:'Categories'}),
 ...list.map((p,i)=>el('th',{scope:'col',text:displayName(p,i)})))));
 const body=el('tbody');
 for(const row of rowDefs()){
@@ -789,7 +790,7 @@ const lines=['Harmonies Digi ⇄ Tally','Side '+state.side+' · '+modsActive+' �
 const list=roster();
 const safeName=n=>n.replace(/[|\n\r]/g,' ').trim();
 const nameAt=(p,i)=>safeName(p.name)||(state.mode==='solo'?'Soloist':'Player '+(i+1));
-lines.push(['Landscape',...list.map((p,i)=>nameAt(p,i))].join(' | '));
+lines.push(['Categories',...list.map((p,i)=>nameAt(p,i))].join(' | '));
 for(const row of rowDefs()){
 const nameOf=row.kind==='cat'?row.cat.lab:ROW_LABELS[row.kind];
 const vals=list.map(p=>{
