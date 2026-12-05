@@ -111,7 +111,7 @@ tr.subrow td{color:var(--mut);font-size:16px}
 .note.show{display:block}
 .note h3{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:8px;font-weight:600}
 .note p{font-size:15px;line-height:1.65;color:var(--ink)}
-.note b,.d-help b{color:var(--teal);font-weight:600}
+.note b,.d-help b,.hint b{color:var(--teal);font-weight:600}
 dialog{border:1px solid var(--card-edge);border-radius:18px;background:var(--bg-deep);color:var(--ink);
 width:min(560px,94vw);margin:auto;padding:24px;max-height:86vh;overflow-y:auto}
 dialog::backdrop{background:rgba(3,8,6,.72);backdrop-filter:blur(3px)}
@@ -195,7 +195,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <button class="chip" data-spirit="group" aria-pressed="true">Grouping</button>
 <button class="chip" data-spirit="element" aria-pressed="false">Landscape</button>
 </div>
-<p class="hint">Only the sun bonus reads the card type — Grouping +1, Landscape +0, no card +2. The card points are tallied line by line in the spirit dialog.</p></div>
+<p class="hint">This only changes your <b>sun bonus</b>: a Grouping card earns <b>+1</b> sun, a Landscape card <b>+0</b>. If you weren't using Nature's Spirits at all, you'd earn <b>+2</b>. Your Spirit card's <b>points</b> are tallied on their own — tap the Spirit category on the sheet to enter them.</p></div>
 </div>
 <div class="field"><span class="lbl">Players</span>
 <div class="players" id="players"></div>
@@ -206,7 +206,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 </div>
 </section>
 <main id="sheet" hidden>
-<p class="hint hint-lead"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.3l-6.3 3.6 1.4-7.1L1.8 8.9 9 8.1l3-6.6Z"/></svg>Tap a category below to tally it — totals tally automatically.</p>
+<p class="hint hint-lead"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.3l-6.3 3.6 1.4-7.1L1.8 8.9 9 8.1l3-6.6Z"/></svg>Tap a category below to tally it easily.</p>
 <div class="sheet-scroll"><table id="tbl" aria-label="Tally sheet"></table></div>
 <div class="win-strip" id="win-strip" role="status"></div>
 <div class="sun-strip" id="sun-strip" role="status"></div>
@@ -227,7 +227,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.26</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.29</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -256,22 +256,19 @@ const SPIRIT_CARDS=[
 {lab:'Mountains of height 2',pts:3},
 {lab:'Mountains of height 3',pts:1}]},
 {id:'butterfly',name:'Butterfly',color:'yellow',rules:[
-{lab:'Yellow groups, any size',pts:5}]},
+{lab:'Field groups of 1+',pts:5}]},
 {id:'lion',name:'Lion',color:'yellow',rules:[
-{lab:'Yellow groups of 1 or 2',pts:2},
-{lab:'Yellow groups of 3+',pts:10}]},
-{id:'cat_a',name:'Cat — Variant A',color:'red',rules:[
-{lab:'Building groups, lone buildings included',pts:4}]},
-{id:'cat_b',name:'Cat — Variant B',color:'red',rules:[
-{lab:'Linked building groups of 2+',pts:4}]},
-{id:'stork_a',name:'Stork — Variant A',color:'red',rules:[
-{lab:'Linked building groups of 2+',pts:6}]},
-{id:'stork_b',name:'Stork — Variant B',color:'red',rules:[
-{lab:'Linked building groups of 3+',pts:6}]},
+{lab:'Field groups of 1 or 2',pts:2},
+{lab:'Field groups of 3+',pts:10}]},
+{id:'cat_a',name:'Cat',color:'red',rules:[
+{lab:'Building groups of 1+',pts:4}]},
+{id:'stork',name:'Stork',color:'red',rules:[
+{lab:'Variant A — Linked building groups of 2+',pts:6},
+{lab:'Variant B — Linked building groups of 2+',pts:4}]},
 {id:'dragonfly',name:'Dragonfly',color:'blue',rules:[
 {lab:'Linked water groups of 2+',pts:7}]},
 {id:'turtle',name:'Turtle',color:'blue',rules:[
-{lab:'Water cells',pts:2}]},
+{lab:'Water tokens',pts:2}]},
 {id:'stag',name:'Elk',color:'green',rules:[
 {lab:'Trees of height 2',pts:4},
 {lab:'Trees of height 3',pts:4}]},
@@ -285,7 +282,7 @@ const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
 const PAW=c=>'<svg class="paw '+c+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>';
 const DIALOG_HELP={
 anim:'Enter each Animal card\u2019s released value — the number above its topmost cube-free space. A fully occupied card tallies <b>0</b>.',
-spirit:'Tap your Spirit card, then log each line as many times as your board shows it. The <b>points only count once the card is completed</b> and its Animal cube sits on its habitat. <b>Cat and Stork cards vary across printings and rulings</b> — <b>pick the variant that matches your actual card.</b>'};
+spirit:'Tap your Spirit card, then log each Landscape combination that you created as many times as your board shows it. The <b>points only count once the card is completed</b> and its Animal cube sits on its habitat.'};
 const state={view:'setup',mode:'multi',side:'A',
 mods:{sanctuaries:false,whispers:false,spirit:false,suns:false},
 spiritKind:'group',players:[]};
@@ -456,6 +453,8 @@ const kids=[labelledSection('Your spirit card',
 [chipToggle(SPIRIT_CARDS.map(c=>[c.id,c.name,c.color]),p.v.spc,
 id=>{p.v.spc=id;p.v.spn=[];save();openDialog('spirit');},'p'+i+':spc')])];
 const card=SPIRIT_CARDS.find(c=>c.id===p.v.spc);
+if(card&&card.id==='stork')kids.push(el('p',{'class':'d-help',
+html:'The <b>Stork card varies across printings and rulings</b> — <b>pick the variant that matches your actual card.</b>'}));
 if(card)kids.push(labelledSection(card.name,
 card.rules.map((r,j)=>{
 const row=stepper(p.v.spn[j]||0,0,SPIRIT_MAX,
