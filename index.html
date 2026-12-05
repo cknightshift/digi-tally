@@ -8,7 +8,6 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" href="digi-tally-icon.png">
 <link rel="apple-touch-icon" href="digi-tally-icon.png">
-<link rel="preconnect dns-prefetch" href="https://fussycat.app">
 <meta name="description" content="An unofficial digital tally scorecard for the Harmonies board game and its Crescendo expansion by Libellud. Fussy scoring, purrfect totals."><meta property="og:type" content="website"><meta property="og:site_name" content="Harmonies Digi ⇄ Tally"><meta property="og:title" content="Harmonies Digi ⇄ Tally"><meta property="og:description" content="An unofficial digital tally scorecard for the Harmonies board game. Fussy scoring, purrfect totals."><meta property="og:url" content="https://tally.fussycat.app/"><meta property="og:image" content="https://tally.fussycat.app/digi-tally-social.webp"><meta property="og:image:width" content="1248"><meta property="og:image:height" content="832"><meta property="og:image:alt" content="Digi ⇄ Tally — neon tally tokens on a glowing game grid."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Harmonies Digi ⇄ Tally"><meta name="twitter:description" content="An unofficial digital tally scorecard for the Harmonies board game. Fussy scoring, purrfect totals."><meta name="twitter:image" content="https://tally.fussycat.app/digi-tally-social.webp">
 <title>Harmonies Digi ⇄ Tally</title>
 <style>
@@ -55,6 +54,7 @@ padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer
 .chip:disabled{cursor:default}
 .chip[aria-pressed=true]{background:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);border-color:#5e1d47;color:#fff}
 .chip.sm{padding:7px 15px;font-size:14px}
+.chip .dot{display:inline-block;vertical-align:-1px;margin-right:7px}
 .field{margin-top:22px}
 .field:first-child{margin-top:0}
 .lbl{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:10px}
@@ -96,7 +96,7 @@ tbody tr:last-child td{border-bottom:none}
 .dot.green{background:var(--t-green)}.dot.gray{background:var(--t-gray)}.dot.yellow{background:var(--t-yellow)}
 .dot.red{background:var(--t-red)}.dot.blue{background:var(--t-blue)}
 .paw{width:24px;height:24px;flex:none}.paw.brown{fill:#8a5a3a}.paw.white{fill:var(--ink)}
-.link-mark{width:22px;height:22px;flex:none;fill:var(--t-gray)}
+.link-mark{width:26px;height:26px;flex:none;color:var(--t-gray)}
 .d-link:empty{display:none}
 .dot.plum{background:var(--plum)}.dot.gold{background:var(--warn)}
 .val{font-size:19px;font-weight:600}
@@ -194,7 +194,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <button class="chip" data-spirit="group" aria-pressed="true">Grouping</button>
 <button class="chip" data-spirit="element" aria-pressed="false">Landscape</button>
 </div>
-<p class="hint">Only the sun bonus reads the card type — Grouping +1, Landscape +0, no card +2. The points themselves are tapped in directly in the spirit dialog.</p></div>
+<p class="hint">Only the sun bonus reads the card type — Grouping +1, Landscape +0, no card +2. The card points are tallied line by line in the spirit dialog.</p></div>
 </div>
 <div class="field"><span class="lbl">Players</span>
 <div class="players" id="players"></div>
@@ -226,7 +226,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.22</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.25</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -242,18 +242,49 @@ const FIELD_LIMITS={
 t1:30,t2:30,t3:30,dt1:30,dt2:30,dt3:30,
 m1:30,m2:30,m3:30,iso:30,
 fg:40,dfg:40,b:40,rv:30,isl:60,
-wl:60,ws:60,spx:240};
-const LINK_MARK='<svg class="link-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a4 4 0 0 1 5.66 0l3.34 3.34a4 4 0 0 1-5.66 5.66l-1.4-1.42 1.41-1.41 1.42 1.41a2 2 0 1 0 2.83-2.83L14.49 5.4a2 2 0 1 0-2.83 2.83l1.41 1.42-1.41 1.41-1.42-1.41A4 4 0 0 1 10 5Zm4 14a4 4 0 0 1-5.66 0l-3.33-3.34a4 4 0 0 1 5.65-5.66l1.42 1.42-1.42 1.41L8.24 12.4a2 2 0 1 0-2.83 2.83l3.34 3.34a2 2 0 1 0 2.83-2.83l-1.42-1.41 1.42-1.42 1.41 1.42A4 4 0 0 1 14 19Z"/></svg>';
+wl:60,ws:60};
+const LINK_MARK='<svg class="link-mark" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="7" y="2" width="10" height="12" rx="5"/><rect x="7" y="10" width="10" height="12" rx="5"/></g></svg>';
 const MAX_CARDS=16;
 const MAX_SANCT=16;
+const SPIRIT_CARDS=[
+{id:'bighorn',name:'Bighorn Sheep',color:'gray',rules:[
+{lab:'Mountains of height 2',pts:4},
+{lab:'Mountains of height 3',pts:4}]},
+{id:'marmot',name:'Marmot',color:'gray',rules:[
+{lab:'Mountains of height 1',pts:3},
+{lab:'Mountains of height 2',pts:3},
+{lab:'Mountains of height 3',pts:1}]},
+{id:'butterfly',name:'Butterfly',color:'yellow',rules:[
+{lab:'Yellow groups, any size',pts:5}]},
+{id:'lion',name:'Lion',color:'yellow',rules:[
+{lab:'Yellow groups of 1 or 2',pts:2},
+{lab:'Yellow groups of 3+',pts:10}]},
+{id:'cat_a',name:'Cat — Variant A',color:'red',rules:[
+{lab:'Building groups, lone buildings included',pts:4}]},
+{id:'cat_b',name:'Cat — Variant B',color:'red',rules:[
+{lab:'Linked building groups of 2+',pts:4}]},
+{id:'stork_a',name:'Stork — Variant A',color:'red',rules:[
+{lab:'Linked building groups of 2+',pts:6}]},
+{id:'stork_b',name:'Stork — Variant B',color:'red',rules:[
+{lab:'Linked building groups of 3+',pts:6}]},
+{id:'dragonfly',name:'Dragonfly',color:'blue',rules:[
+{lab:'Linked water groups of 2+',pts:7}]},
+{id:'turtle',name:'Turtle',color:'blue',rules:[
+{lab:'Water cells',pts:2}]},
+{id:'stag',name:'Elk',color:'green',rules:[
+{lab:'Trees of height 2',pts:4},
+{lab:'Trees of height 3',pts:4}]},
+{id:'owl',name:'Owl',color:'green',rules:[
+{lab:'Trees of height 1',pts:3},
+{lab:'Trees of height 2',pts:3},
+{lab:'Trees of height 3',pts:1}]}];
+const SPIRIT_MAX=30;
 const ROW_LABELS={land:'Landscapes subtotal',anim:'Animals',spirit:'Nature\u2019s Spirit',total:'Total'};
 const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
-const PAWS={
-brown:'<svg class="paw brown" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>',
-white:'<svg class="paw white" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>'};
+const PAW=c=>'<svg class="paw '+c+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>';
 const DIALOG_HELP={
 anim:'Enter each Animal card\u2019s released value — the number above its topmost cube-free space. A fully occupied card tallies <b>0</b>.',
-spirit:'Each spirit card has its own way of earning extra points from your landscape. Add up what the card granted, and tap the total in here.'};
+spirit:'Tap your Spirit card, then log each line as many times as your board shows it. <b>The points only count once the card is completed</b> and its Animal cube sits on its habitat. <b>Cat and Stork are read two ways across printings and rulings — pick the variant that matches your physical card.</b>'};
 const state={view:'setup',mode:'multi',side:'A',
 mods:{sanctuaries:false,whispers:false,spirit:false,suns:false},
 spiritKind:'group',players:[]};
@@ -288,7 +319,7 @@ const bldVal=()=>isC()?8:5;
 const riverPts=len=>len<2?0:len<=6?RIVER_LEN.get(len):15+4*(len-6);
 function freshValue(){return{t1:0,t2:0,t3:0,dt1:0,dt2:0,dt3:0,
 m1:0,m2:0,m3:0,iso:0,fg:0,dfg:0,b:0,rv:0,isl:1,wl:0,ws:0,
-spx:0,spk:'group',an:[],sa:[]};}
+spc:'',spn:[],spk:'group',an:[],sa:[]};}
 function freshPlayer(){return{name:'',cubes:0,v:freshValue()};}
 function syncRoster(n){
 n=clamp(n,2,4);
@@ -298,6 +329,11 @@ state.players.length=n;
 syncRoster(2);
 const roster=()=>state.mode==='solo'?state.players.slice(0,1):state.players;
 const displayName=(p,i)=>p.name||(state.mode==='solo'?'Soloist':'Player '+(i+1));
+function spiritPts(p){
+const card=SPIRIT_CARDS.find(c=>c.id===p.v.spc);
+if(!card)return 0;
+return card.rules.reduce((a,r,j)=>a+r.pts*(p.v.spn[j]||0),0);
+}
 function scoreOf(p){
 const v=p.v,tv=treeVals();
 const trees=v.t1*tv[0]+v.t2*tv[1]+v.t3*tv[2];
@@ -309,7 +345,7 @@ const sanctuaries=state.mods.sanctuaries?v.sa.reduce((a,b)=>a+3*b,0):0;
 const whispers=state.mods.whispers?v.wl*2+v.ws*5:0;
 const land=trees+mounts+fields+buildings+water+sanctuaries+whispers;
 const animals=v.an.reduce((a,b)=>a+b,0);
-const spirit=state.mods.spirit?v.spx:0;
+const spirit=state.mods.spirit?spiritPts(p):0;
 const total=land+animals+spirit;
 return{trees,mounts,fields,buildings,water,sanctuaries,whispers,land,animals,spirit,total};
 }
@@ -404,21 +440,28 @@ children);
 }
 function chipToggle(group,current,onpick,fxBase){
 const wrap=el('div',{class:'chips'});
-group.forEach(([val,label])=>{
+group.forEach(([val,label,color])=>{
+const mark=color?'<span class="dot '+color+'"></span>':'';
 wrap.append(el('button',{
 type:'button','class':'chip sm',dataset:{fx:fxBase+':'+val},
 'aria-pressed':String(current===val),
-text:label,
+html:mark+label,
 onclick:()=>onpick(val)}));
 });
 return wrap;
 }
 function spiritDialog(p,i){
-const row=stepper(p.v.spx,0,FIELD_LIMITS.spx,
-n=>{p.v.spx=n;save();refreshSum();},
-'Points tallied from your spirit card');
-row.dataset.fx='p'+i+':spx';
-const kids=[row];
+const kids=[labelledSection('Your spirit card',
+[chipToggle(SPIRIT_CARDS.map(c=>[c.id,c.name,c.color]),p.v.spc,
+id=>{p.v.spc=id;p.v.spn=[];save();openDialog('spirit');},'p'+i+':spc')])];
+const card=SPIRIT_CARDS.find(c=>c.id===p.v.spc);
+if(card)kids.push(labelledSection(card.name,
+card.rules.map((r,j)=>{
+const row=stepper(p.v.spn[j]||0,0,SPIRIT_MAX,
+n=>{p.v.spn[j]=n;save();refreshSum();},
+r.lab+' <b>('+r.pts+(r.pts>1?' pts':' pt')+')</b>');
+row.dataset.fx='p'+i+':spn'+j;
+return row;})));
 if(state.mods.suns){
 kids.push(labelledSection('Sun bonus — card drawn',
 [chipToggle([['group','Grouping'],['element','Landscape']],p.v.spk,
@@ -509,7 +552,7 @@ tr.append(el('td',{text:ROW_LABELS.land}),...list.map(p=>el('td',{text:scoreOf(p
 tr.append(el('td',{text:ROW_LABELS.total}),...list.map(p=>el('td',{'class':'total',text:scoreOf(p).total})));
 }else{
 const lab=row.kind==='anim'?'Animals':ROW_LABELS.spirit;
-tr.append(rowlabEl(lab,null,()=>openDialog(row.kind),row.kind==='anim'?PAWS.brown:PAWS.white));
+tr.append(rowlabEl(lab,null,()=>openDialog(row.kind),PAW(row.kind==='anim'?'brown':'white')));
 list.forEach(p=>{
 tr.append(el('td',{'class':'val',text:row.kind==='anim'?scoreOf(p).animals:scoreOf(p).spirit}));
 });
@@ -630,8 +673,10 @@ if(k in kept)p.v[k]=numIn(kept[k],max);
 }
 p.v.isl=Math.max(1,p.v.isl);
 p.v.spk=kept.spk==='group'||kept.spk==='element'?kept.spk:state.spiritKind;
-if(!('spx' in kept)&&state.mods.spirit)
-p.v.spx=clamp(numIn(kept.m2s,20)*4+numIn(kept.m3s,20)*4+numIn(kept.f1f,40)*2+numIn(kept.f3f,20)*10,0,240);
+const scard=SPIRIT_CARDS.find(c=>c.id===kept.spc);
+p.v.spc=scard?kept.spc:'';
+const keptSpn=scard&&Array.isArray(kept.spn)&&kept.spn.length===scard.rules.length?kept.spn:[];
+p.v.spn=scard?scard.rules.map((r,j)=>numIn(keptSpn[j],SPIRIT_MAX)):[];
 p.v.an=(Array.isArray(kept.an)?kept.an:[]).slice(0,MAX_CARDS).map(n=>numIn(n,30));
 p.v.sa=(Array.isArray(kept.sa)?kept.sa:[]).slice(0,MAX_SANCT).map(n=>numIn(n,24));
 });
@@ -694,11 +739,11 @@ window.scrollTo(0,0);
 $('#start-btn').addEventListener('click',()=>setView('sheet'));
 $('#back-btn').addEventListener('click',()=>setView('setup'));
 $('#reset-tally-btn').addEventListener('click',()=>{
-if(!confirm('Reset all tally points? Player names and animal cubes are kept.'))return;
+if(!confirm('Reset all tally points? Names, cubes and spirit cards are kept.'))return;
 roster().forEach(p=>{
-const spk=p.v.spk;
+const spk=p.v.spk,spc=p.v.spc;
 p.v=freshValue();
-p.v.spk=spk;
+p.v.spk=spk;p.v.spc=spc;
 });
 renderSheet();
 save();
