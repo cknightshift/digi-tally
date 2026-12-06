@@ -105,6 +105,20 @@ tr.subrow td{color:var(--mut);font-size:16px}
 .win-strip{display:none;margin-top:18px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(67,217,138,.14),rgba(62,230,200,.08));border:1px solid rgba(67,217,138,.4);font-weight:600;font-size:16px;letter-spacing:.02em}
 .sun-strip{display:none;margin-top:14px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(248,198,75,.12),rgba(248,198,75,.04));border:1px solid rgba(248,198,75,.4);font-size:16px}
 .sun-big{font-size:28px;font-weight:700;color:var(--warn)}
+.results-cta{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px}
+.results-hint{font-size:15px;color:var(--mut)}
+.btn.fin{border-color:rgba(62,230,200,.5);background:linear-gradient(165deg,rgba(62,230,200,.18),rgba(62,230,200,.05));color:var(--teal);font-weight:700}
+.btn.fin:hover{border-color:var(--teal);background:linear-gradient(165deg,rgba(62,230,200,.32),rgba(62,230,200,.1))}
+#fin-dlg{width:min(430px,94vw)}
+.fin-title{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px;letter-spacing:.02em}
+.fin-hero{display:block;width:min(341px,100%);height:auto;margin:14px auto 6px;border-radius:14px;border:1px solid var(--card-edge)}
+.fin-list{list-style:none;margin-top:10px}
+.fin-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px;padding:12px 2px;font-size:clamp(19px,4.5vw,22px);font-weight:600;border-bottom:1px solid rgba(28,58,50,.5)}
+.fin-line:last-child{border-bottom:none}
+.fin-line b{color:var(--teal);font-weight:700}
+.fin-word{color:var(--mut);font-size:.82em;font-weight:500}
+.fin-rank{color:var(--warn);font-weight:700}
+.fin-sun{color:var(--warn);font-weight:700}
 .hint{font-size:14px;color:var(--mut);margin-top:10px;line-height:1.6}
 .hint-lead{margin:0 0 12px}.hint .star{width:17px;height:17px;vertical-align:-3px;margin-right:8px;fill:var(--warn)}
 .note{display:none;margin-top:14px;padding:14px 18px;background:var(--bg-deep);border:1px solid var(--card-edge);border-radius:12px}
@@ -210,6 +224,10 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <div class="sheet-scroll"><table id="tbl" aria-label="Tally sheet"></table></div>
 <div class="win-strip" id="win-strip" role="status"></div>
 <div class="sun-strip" id="sun-strip" role="status"></div>
+<div class="results-cta">
+<span class="results-hint">Tally complete? View results...</span>
+<button class="btn fin" id="results-btn">End game results</button>
+</div>
 <div class="actions">
 <button class="btn ghost" id="back-btn">Back to setup</button>
 <button class="btn ok" id="export-btn">Copy tally</button>
@@ -224,10 +242,16 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <div class="s-total" id="d-sum-row"><span>Tallied</span></div>
 <button class="btn d-done" id="d-done">Done</button>
 </dialog>
+<dialog id="fin-dlg" aria-labelledby="fin-title">
+<h3 class="fin-title" id="fin-title">End game results</h3>
+<img class="fin-hero" src="digi-tally-result.webp" width="341" height="341" alt="A green cat in purple sunglasses cheers with raised fists against a burst of confetti." decoding="async">
+<ul class="fin-list" id="fin-list"></ul>
+<button class="btn d-done" id="fin-done">Done</button>
+</dialog>
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.30</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.31</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -280,6 +304,7 @@ const SPIRIT_CARDS=[
 {lab:'Trees of height 3',pts:1}]}];
 const SPIRIT_MAX=30;
 const ROW_LABELS={land:'Landscapes subtotal',anim:'Animals',spirit:'Nature\u2019s Spirit',total:'Total'};
+const ORDINALS=['1st','2nd','3rd','4th'];
 const DIALOG_TITLES={anim:'Animals',spirit:'Nature\u2019s Spirit'};
 const PAW=c=>'<svg class="paw '+c+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9.5" r="2.6"/><circle cx="10" cy="6.5" r="2.7"/><circle cx="15" cy="7" r="2.6"/><circle cx="19.3" cy="10" r="2.4"/><path d="M12 11.5c-4 0-7.2 2.7-7.2 5.7 0 2 1.6 3.5 3.5 3.5 1.5 0 2.4-.7 3.7-.7s2.2.7 3.7.7c1.9 0 3.5-1.5 3.5-3.5 0-3-3.2-5.7-7.2-5.7Z"/></svg>';
 const DIALOG_HELP={
@@ -366,6 +391,17 @@ if(!best||t>best.total){best={player:p,total:t};tie=false;}
 else if(t===best.total)tie=true;
 }
 return{best,tie};
+}
+function buildStandings(){
+const ranked=roster().map((p,i)=>({p,i,total:scoreOf(p).total,cubes:p.cubes}))
+.sort((a,b)=>b.total-a.total||b.cubes-a.cubes);
+const standings=[];
+ranked.forEach((r,idx)=>{
+const prev=standings[standings.length-1];
+const rank=prev&&prev.total===r.total&&prev.cubes===r.cubes?prev.rank:idx+1;
+standings.push(Object.assign({},r,{rank}));
+});
+return standings;
 }
 function buildCats(){
 const cats=[
@@ -588,6 +624,26 @@ sun.style.display='block';
 sun.innerHTML=`<span class="sun-big">${sb.total} sun${sb.total===1?'':'s'}</span> — ${s.total} points · side ${state.side} +${sb.side} · spirit +${sb.spirit}`;
 }else sun.style.display='none';
 }
+function renderResults(){
+const list=$('#fin-list');
+list.textContent='';
+const solo=state.mode==='solo';
+buildStandings().forEach(s=>{
+const pts=s.total+(s.total===1?' point':' points');
+const kids=[
+el('span',{text:displayName(s.p,s.i)}),
+el('span',{'class':'fin-word',text:'in'}),
+el('span',{'class':'fin-rank',text:ORDINALS[s.rank-1]}),
+el('span',{'class':'fin-word',text:'with'}),
+el('b',{text:pts})];
+if(solo){
+const suns=sunsOf(s.p);
+kids.push(el('span',{'class':'fin-word',text:'\u00b7'}),
+el('span',{'class':'fin-sun',text:suns+(suns===1?' sun':' suns')}));
+}
+list.append(el('li',{'class':'fin-line'},kids));
+});
+}
 let dialogKey=null;
 let sheetAnchor=null;
 function openDialog(key){
@@ -644,6 +700,8 @@ row.append(wrap);
 }
 $('#d-done').addEventListener('click',()=>$('#dlg').close());
 $('#d-tick').addEventListener('click',()=>$('#dlg').close());
+$('#results-btn').addEventListener('click',()=>{renderResults();$('#fin-dlg').showModal();});
+$('#fin-done').addEventListener('click',()=>$('#fin-dlg').close());
 $('#dlg').addEventListener('close',()=>{
 renderSheet();
 const home=sheetAnchor==null?null:$$('.rowhead')[sheetAnchor];
