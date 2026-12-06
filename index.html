@@ -46,7 +46,7 @@ font-size:clamp(28px,5vw,44px);white-space:nowrap;
 .wrap{width:min(1120px,100%);margin:0 auto;padding:30px clamp(14px,3vw,32px) 44px;flex:1}
 .panel{background:var(--card);border:1px solid var(--card-edge);border-radius:18px;padding:clamp(20px,4vw,34px);margin-bottom:20px}
 h2{font-size:clamp(15px,2vw,18px);text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin-bottom:20px;font-weight:600}
-.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:30px}
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));column-gap:30px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{appearance:none;border:1px solid var(--card-edge);background:var(--bg-deep);color:var(--mut);
 padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer;transition:.18s;letter-spacing:.02em}
@@ -58,7 +58,7 @@ padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer
 .field{margin-top:22px}
 .field:first-child{margin-top:0}
 .lbl{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:10px}
-.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:12px}
 .pcell{position:relative;background:var(--bg-deep);border:1px solid var(--card-edge);border-radius:12px;padding:14px}
 .pcell input{width:100%;background:none;border:none;color:var(--ink);font:inherit;font-weight:600;padding:4px 30px 8px 0;border-bottom:1px solid var(--card-edge)}
 .pcell input::placeholder{color:var(--dim);font-weight:400}
@@ -251,7 +251,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.31</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.32</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
