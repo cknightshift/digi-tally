@@ -12,7 +12,7 @@
 <title>Harmonies Digi ⇄ Tally</title>
 <style>
 :root{
---bg:#081410;--bg-deep:#060f0c;--teal:#3ee6c8;--plum:#b04e90;--rose-light:#c9659f;
+--bg:#081410;--bg-deep:#060f0c;--teal:#3ee6c8;--plum:#b04e90;--rose-light:#c9659f;--grad-rose:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);
 --ink:#eaf6f2;--mut:#7fa89e;--dim:#4f756c;--card:#0c201a;--card-edge:#1c3a32;
 --warn:#f8c64b;--bad:#ff5f66;--hover:#10281f;
 --ok:#5fbf8f;--ok-deep:#2f7a56;
@@ -52,7 +52,7 @@ h2{font-size:clamp(15px,2vw,18px);text-transform:uppercase;letter-spacing:.14em;
 padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer;transition:.18s;letter-spacing:.02em}
 .chip:not(:disabled):hover{color:var(--ink);border-color:var(--dim)}
 .chip:disabled{cursor:default}
-.chip[aria-pressed=true]{background:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);border-color:#5e1d47;color:#fff}
+.chip[aria-pressed=true]{background:var(--grad-rose);border-color:#5e1d47;color:#fff}
 .chip.sm{padding:7px 15px;font-size:14px}
 .chip .dot{display:inline-block;vertical-align:-1px;margin-right:7px}
 .field{margin-top:22px}
@@ -72,7 +72,7 @@ padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer
 .rm:hover{border-color:var(--bad)}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;justify-content:center}
 .btn{appearance:none;border:1px solid #5e1d47;border-radius:12px;padding:15px 36px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;
-background:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);color:#fff;letter-spacing:.03em;transition:.18s}
+background:var(--grad-rose);color:#fff;letter-spacing:.03em;transition:.18s}
 .btn:hover{filter:brightness(1.12)}
 .btn.ok{border-color:var(--ok-deep);background:linear-gradient(165deg,var(--ok),var(--ok-deep) 60%,#1f5c40);color:#f4fff9;
 font-weight:700;font-size:18px;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,40,25,.5)}
@@ -221,7 +221,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 </div>
 </section>
 <main id="sheet" hidden>
-<p class="hint hint-lead"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.3l-6.3 3.6 1.4-7.1L1.8 8.9 9 8.1l3-6.6Z"/></svg>Tap a category below to tally it easily.</p>
+<p class="hint hint-lead"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.3l-6.3 3.6 1.4-7.1L1.8 8.9 9 8.1l3-6.6Z"/></svg>Tap a category below to tally up easily.</p>
 <div class="sheet-scroll"><table id="tbl" aria-label="Tally sheet"></table></div>
 <div class="win-strip" id="win-strip" role="status"></div>
 <div class="sun-strip" id="sun-strip" role="status"></div>
@@ -247,13 +247,13 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <h3 class="fin-title" id="fin-title">Harmonies Digi ⇄ Tally</h3>
 <img class="fin-hero" src="digi-tally-result.webp" width="341" height="341" alt="A green cat in purple sunglasses cheers with raised fists against a burst of confetti." decoding="async">
 <ul class="fin-list" id="fin-list"></ul>
-<p class="fin-note" hidden>Points tied? The most Animal cubes placed breaks the tie — the ranking above already reflects it.</p>
+<p class="fin-note" hidden>Points tied? The most Animal cubes placed breaks a tie — already reflected in this ranking.</p>
 <button class="btn d-done" id="fin-done">Done</button>
 </dialog>
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.33</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.34</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
@@ -385,15 +385,6 @@ const spirit=!state.mods.spirit?2:(p.v.spk==='group'?1:0);
 return{base,side,spirit,total:base+side+spirit};
 }
 const sunsOf=p=>sunBreakdown(p).total;
-function leaderboard(){
-let best=null,tie=false;
-for(const p of roster()){
-const t=scoreOf(p).total;
-if(!best||t>best.total){best={player:p,total:t};tie=false;}
-else if(t===best.total)tie=true;
-}
-return{best,tie};
-}
 function buildStandings(){
 const ranked=roster().map((p,i)=>({p,i,total:scoreOf(p).total,cubes:p.cubes}))
 .sort((a,b)=>b.total-a.total||b.cubes-a.cubes);
@@ -617,12 +608,14 @@ onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}}}));
 function renderVerdicts(){
 const win=$('#win-strip'),sun=$('#sun-strip');
 if(state.mode==='multi'&&roster().length>1){
-const{best,tie}=leaderboard();
-const bi=state.players.indexOf(best.player);
+const standings=buildStandings();
+const best=standings[0];
+const tie=standings.some((s,i)=>i&&s.total===best.total);
+const bi=state.players.indexOf(best.p);
 win.style.display='block';
 win.textContent=tie
 ?`Tied at ${best.total} points — most Animal cubes placed wins. Still tied? Victory is shared.`
-:`${displayName(best.player,bi)} leads the harmony with ${best.total} points.`;
+:`${displayName(best.p,bi)} leads the harmony with ${best.total} points.`;
 }else win.style.display='none';
 if(state.mode==='solo'){
 const p=roster()[0],s=scoreOf(p),sb=sunBreakdown(p);
@@ -872,7 +865,8 @@ default:return row.cat.calc(p);
 lines.push([nameOf,...vals].join(' | '));
 }
 if(state.mode==='solo')
-list.forEach((p,i)=>lines.push(nameAt(p,i)+': '+sunsOf(p)+' suns'));
+list.forEach((p,i)=>{const suns=sunsOf(p);
+lines.push(nameAt(p,i)+': '+suns+(suns===1?' sun':' suns'));});
 const flash=(label,ms)=>{$('#export-btn').textContent=label;
 clearTimeout(exportTimer);
 exportTimer=setTimeout(()=>{$('#export-btn').textContent='Copy tally';},ms||1600);};
