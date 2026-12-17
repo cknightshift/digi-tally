@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#081410">
+<meta name="theme-color" content="#0b0f12">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" href="digi-tally-icon.png">
@@ -12,8 +12,8 @@
 <title>Harmonies Digi ⇄ Tally</title>
 <style>
 :root{
---bg:#081410;--bg-deep:#060f0c;--teal:#3ee6c8;--plum:#b04e90;--rose-light:#c9659f;--grad-rose:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);
---ink:#eaf6f2;--mut:#7fa89e;--dim:#4f756c;--card:#0c201a;--card-edge:#1c3a32;
+--bg:#0b0f12;--bg-deep:#0e1519;--teal:#3ee6c8;--plum:#b04e90;--rose-light:#c9659f;--grad-rose:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);
+--ink:#eaf6f2;--mut:#7fa89e;--dim:#4f756c;--card:#121a1f;--card-edge:#1e2d34;
 --warn:#f8c64b;--bad:#ff5f66;--hover:#10281f;
 --ok:#5fbf8f;--ok-deep:#2f7a56;
 --t-green:#6dbf59;--t-gray:#8fa3ad;--t-yellow:#e8c84a;--t-red:#d95c5c;--t-blue:#4aa8d8;
@@ -21,8 +21,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{
-background:radial-gradient(1200px 600px at 80% -10%,rgba(62,230,200,.06),transparent),
-radial-gradient(900px 500px at 10% 110%,rgba(176,78,144,.08),transparent),var(--bg);
+background:radial-gradient(1200px 500px at 50% -80px,#12303a 0%,var(--bg) 60%) var(--bg);
 color:var(--ink);font-family:"Avenir Next","Trebuchet MS",Verdana,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 font-size:17px;min-height:100vh;display:flex;flex-direction:column;line-height:1.6;
 }
@@ -113,7 +112,7 @@ tr.subrow td{color:var(--mut);font-size:16px}
 .fin-title{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px;letter-spacing:.02em}
 .fin-hero{display:block;width:min(341px,100%);height:auto;margin:14px auto 6px;border-radius:14px;border:1px solid var(--card-edge)}
 .fin-list{list-style:none;margin-top:10px}
-.fin-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px;padding:12px 2px;font-size:clamp(19px,4.5vw,22px);font-weight:600;border-bottom:1px solid rgba(28,58,50,.5)}
+.fin-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px;padding:12px 2px;font-size:clamp(19px,4.5vw,22px);font-weight:600;border-bottom:1px solid rgba(30,45,52,.5)}
 .fin-line:last-child{border-bottom:none}
 .fin-line b{color:var(--teal);font-weight:700}
 .fin-word{color:var(--mut);font-size:.82em;font-weight:500}
@@ -137,7 +136,7 @@ dialog::backdrop{background:rgba(3,8,6,.72);backdrop-filter:blur(3px)}
 .d-help{font-size:15px;color:var(--mut);margin:10px 0 16px;line-height:1.65}
 .psec{margin-bottom:18px}
 .pname{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:8px}
-.stp{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(28,58,50,.5)}
+.stp{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(30,45,52,.5)}
 .stp:last-of-type{border-bottom:none}
 .stp .s-lab{flex:1;font-size:17px}
 .stp .s-lab b{color:var(--teal);font-size:.82em;font-weight:600}
@@ -157,7 +156,7 @@ dialog::backdrop{background:rgba(3,8,6,.72);backdrop-filter:blur(3px)}
 .add:not(:disabled):hover{color:var(--ink);border-color:var(--teal)}
 .add:disabled{opacity:.4;cursor:default}
 .add.slot{border-style:solid;border-color:var(--card-edge)}
-footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16px 38px}
+footer{border-top:1px solid rgba(30,45,52,.6);text-align:center;padding:28px 16px 38px}
 .fine{font-size:14px;color:var(--rose-light);letter-spacing:.02em;margin-bottom:4px}
 .fine.sub{font-size:16px;margin-bottom:8px}
 .fine a{color:var(--rose-light);text-decoration:underline;text-decoration-color:rgba(201,101,159,.45);text-underline-offset:3px;transition:.15s}
@@ -253,7 +252,7 @@ footer{border-top:1px solid rgba(28,58,50,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.34</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.35</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
