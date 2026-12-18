@@ -12,10 +12,9 @@
 <title>Harmonies Digi ⇄ Tally</title>
 <style>
 :root{
---bg:#0b0f12;--bg-deep:#0e1519;--teal:#3ee6c8;--plum:#b04e90;--rose-light:#c9659f;--grad-rose:linear-gradient(165deg,var(--rose-light),var(--plum) 55%,#8a305f);
+--bg:#0b0f12;--bg-deep:#0e1519;--teal:#3ee6c8;--teal-ink:#052e2a;--plum:#b04e90;--rose-light:#c9659f;
 --ink:#eaf6f2;--mut:#7fa89e;--dim:#4f756c;--card:#121a1f;--card-edge:#1e2d34;
 --warn:#f8c64b;--bad:#ff5f66;--hover:#10281f;
---ok:#5fbf8f;--ok-deep:#2f7a56;
 --t-green:#6dbf59;--t-gray:#8fa3ad;--t-yellow:#e8c84a;--t-red:#d95c5c;--t-blue:#4aa8d8;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -25,7 +24,7 @@ background:radial-gradient(1200px 500px at 50% -80px,#12303a 0%,var(--bg) 60%) v
 color:var(--ink);font-family:"Avenir Next","Trebuchet MS",Verdana,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 font-size:17px;min-height:100vh;display:flex;flex-direction:column;line-height:1.6;
 }
-::selection{background:var(--teal);color:#06231d}
+::selection{background:var(--teal);color:var(--teal-ink)}
 button{touch-action:manipulation}
 :where(a,button,input,[tabindex]):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:24px clamp(16px,4vw,44px) 14px}
@@ -51,7 +50,8 @@ h2{font-size:clamp(15px,2vw,18px);text-transform:uppercase;letter-spacing:.14em;
 padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer;transition:.18s;letter-spacing:.02em}
 .chip:not(:disabled):hover{color:var(--ink);border-color:var(--dim)}
 .chip:disabled{cursor:default}
-.chip[aria-pressed=true]{background:var(--grad-rose);border-color:#5e1d47;color:#fff}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:600}
+.chip[aria-pressed=true]:not(:disabled):hover{color:var(--teal-ink);border-color:var(--teal)}
 .chip.sm{padding:7px 15px;font-size:14px}
 .chip .dot{display:inline-block;vertical-align:-1px;margin-right:7px}
 .field{margin-top:22px}
@@ -70,11 +70,11 @@ padding:11px 20px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer
 .rm{position:absolute;top:10px;right:10px;background:none;border:1px solid var(--card-edge);color:var(--bad);width:28px;height:28px;border-radius:8px;font-size:15px;line-height:1;cursor:pointer}
 .rm:hover{border-color:var(--bad)}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;justify-content:center}
-.btn{appearance:none;border:1px solid #5e1d47;border-radius:12px;padding:15px 36px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;
-background:var(--grad-rose);color:#fff;letter-spacing:.03em;transition:.18s}
+.btn{appearance:none;border:1px solid transparent;border-radius:999px;padding:15px 36px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;
+background:var(--teal);color:var(--teal-ink);letter-spacing:.03em;transition:.18s}
 .btn:hover{filter:brightness(1.12)}
-.btn.ok{border-color:var(--ok-deep);background:linear-gradient(165deg,var(--ok),var(--ok-deep) 60%,#1f5c40);color:#f4fff9;
-font-weight:700;font-size:18px;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,40,25,.5)}
+.btn:active{transform:translateY(1px)}
+.btn.ok{font-weight:700;font-size:18px}
 .btn.danger{background:none;border-color:rgba(255,95,102,.45);color:var(--bad);font-weight:600;font-size:16px;padding:14px 24px}
 .btn.danger:hover{border-color:var(--bad)}
 .btn.ghost{background:none;border-color:var(--card-edge);color:var(--mut);font-weight:400;font-size:16px;padding:14px 24px}
@@ -101,7 +101,7 @@ tbody tr:last-child td{border-bottom:none}
 .val{font-size:19px;font-weight:600}
 td.total{font-weight:700;color:var(--teal);font-size:21px}
 tr.subrow td{color:var(--mut);font-size:16px}
-.win-strip{display:none;margin-top:18px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(67,217,138,.14),rgba(62,230,200,.08));border:1px solid rgba(67,217,138,.4);font-weight:600;font-size:16px;letter-spacing:.02em}
+.win-strip{display:none;margin-top:18px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(62,230,200,.14),rgba(62,230,200,.08));border:1px solid rgba(62,230,200,.4);font-weight:600;font-size:16px;letter-spacing:.02em}
 .sun-strip{display:none;margin-top:14px;padding:16px 22px;border-radius:12px;background:linear-gradient(165deg,rgba(248,198,75,.12),rgba(248,198,75,.04));border:1px solid rgba(248,198,75,.4);font-size:16px}
 .sun-big{font-size:28px;font-weight:700;color:var(--warn)}
 .results-cta{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px}
@@ -131,8 +131,8 @@ width:min(560px,94vw);margin:auto;padding:24px;max-height:86vh;overflow-y:auto}
 dialog::backdrop{background:rgba(3,8,6,.72);backdrop-filter:blur(3px)}
 .d-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .d-title{font-weight:700;font-size:21px;flex:1}
-.d-tick{appearance:none;margin-left:auto;background:none;border:1px solid rgba(176,78,144,.55);color:var(--rose-light);width:38px;height:38px;border-radius:10px;font:inherit;font-size:18px;line-height:1;cursor:pointer;flex:none;transition:.15s}
-.d-tick:hover{background:var(--plum);border-color:var(--plum);color:#fff}
+.d-tick{appearance:none;margin-left:auto;background:none;border:1px solid rgba(62,230,200,.55);color:var(--teal);width:38px;height:38px;border-radius:999px;font:inherit;font-size:18px;line-height:1;cursor:pointer;flex:none;transition:.15s}
+.d-tick:hover{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
 .d-help{font-size:15px;color:var(--mut);margin:10px 0 16px;line-height:1.65}
 .psec{margin-bottom:18px}
 .pname{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:8px}
@@ -252,7 +252,7 @@ footer{border-top:1px solid rgba(30,45,52,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.35</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.36</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
