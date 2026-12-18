@@ -8,6 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" href="digi-tally-icon.png">
 <link rel="apple-touch-icon" href="digi-tally-icon.png">
+<link rel="preload" as="image" href="digi-tally-logo.webp" fetchpriority="high">
 <meta name="description" content="An unofficial digital tally scorecard for the Harmonies board game and its Crescendo expansion by Libellud. Fussy scoring, purrfect totals."><meta property="og:type" content="website"><meta property="og:site_name" content="Harmonies Digi ⇄ Tally"><meta property="og:title" content="Harmonies Digi ⇄ Tally"><meta property="og:description" content="An unofficial digital tally scorecard for the Harmonies board game. Fussy scoring, purrfect totals."><meta property="og:url" content="https://tally.fussycat.app/"><meta property="og:image" content="https://tally.fussycat.app/digi-tally-social.webp"><meta property="og:image:width" content="1248"><meta property="og:image:height" content="832"><meta property="og:image:alt" content="Digi ⇄ Tally — neon tally tokens on a glowing game grid."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Harmonies Digi ⇄ Tally"><meta name="twitter:description" content="An unofficial digital tally scorecard for the Harmonies board game. Fussy scoring, purrfect totals."><meta name="twitter:image" content="https://tally.fussycat.app/digi-tally-social.webp">
 <title>Harmonies Digi ⇄ Tally</title>
 <style>
@@ -27,17 +28,10 @@ font-size:17px;min-height:100vh;display:flex;flex-direction:column;line-height:1
 ::selection{background:var(--teal);color:var(--teal-ink)}
 button{touch-action:manipulation}
 :where(a,button,input,[tabindex]):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:24px clamp(16px,4vw,44px) 14px}
-.hero-logo{flex:none;height:clamp(150px,22.8vw,234px);width:auto;display:block}
-.brand{
-font-family:'Archivo Black','Arial Black','Helvetica Neue',Arial,sans-serif;font-weight:900;
-display:inline-flex;flex-direction:column;align-items:center;
-text-transform:uppercase;letter-spacing:.06em;
-font-size:clamp(28px,5vw,44px);white-space:nowrap;
-}
-.kicker{font-size:.62em;letter-spacing:.12em;line-height:1.15}
-.tick{color:var(--teal)}
-.brand-col{display:inline-flex;flex-direction:column;align-items:center;gap:12px}.badge-link{flex:none;display:block;border-radius:14px;transition:filter .18s}
+header{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px clamp(16px,4vw,44px) 14px}
+.hero{width:min(560px,100%)}
+.hero-banner{display:block;width:100%;height:auto;border:1px solid var(--card-edge);border-radius:18px;background:var(--bg-deep)}
+.badge-link{display:block;border-radius:14px;transition:filter .18s}
 .badge-link:hover{filter:brightness(1.15)}
 .badge-link svg{display:block}
 
@@ -169,8 +163,7 @@ footer{border-top:1px solid rgba(30,45,52,.6);text-align:center;padding:28px 16p
 </head>
 <body>
 <header>
-<img class="hero-logo" src="digi-tally-logo.webp" width="341" height="341" alt="" decoding="async">
-<div class="brand-col"><h1 class="brand"><span class="kicker">HARMONIES DIGI<span class="tick">&middot;</span></span><span>TALLY</span></h1>
+<h1 class="hero"><img class="hero-banner" src="digi-tally-logo.webp" width="1280" height="720" alt="Harmonies Digi ⇄ Tally — a winding river under a dusk sky, flowing toward distant mountains" fetchpriority="high" decoding="async"></h1>
 <a class="badge-link" href="https://fussycat.app" target="_blank" rel="noopener noreferrer nofollow" aria-label="fussycat.app">
 <svg width="200" height="40" viewBox="0 0 1500 300" role="img">
 <g font-family="'Archivo Black','Arial Black','Helvetica Neue',sans-serif" font-weight="900">
@@ -178,7 +171,7 @@ footer{border-top:1px solid rgba(30,45,52,.6);text-align:center;padding:28px 16p
 <text x="750" y="210" text-anchor="middle" font-size="185" letter-spacing="2" fill="#d68fc0">fussycat<tspan font-size="92" letter-spacing="1" dx="6" dy="-46">.app</tspan></text>
 </g>
 </svg>
-</a></div>
+</a>
 </header>
 <div class="wrap">
 <section class="panel" id="setup">
@@ -252,7 +245,7 @@ footer{border-top:1px solid rgba(30,45,52,.6);text-align:center;padding:28px 16p
 <footer>
 <p class="sig">Zero telemetry <svg class="heart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C7 22 1 15.5 1 9.5 1 5 4.5 1 9 1c3 0 5.5 1.6 7 4C17.5 2.6 20 1 23 1c4.5 0 8 4 8 8.5 0 6-6 12.5-15 19.5Z"/></svg> Private on-device tallying</p>
 <p class="fine sub">Unofficial tallying aid for <a href="https://www.libellud.com/game/harmonies/" target="_blank" rel="noopener noreferrer nofollow">Harmonies by Libellud</a></p>
-<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.36</span></p>
+<p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span class="who">cknightshift</span> <span class="who">v10.37</span></p>
 </footer>
 <script>
 'use strict';history.scrollRestoration='manual';
